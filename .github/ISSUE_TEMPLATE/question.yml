@@ -1,0 +1,36 @@
+name: Question
+description: How to use kotsubu-pearl.
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        kotsubu-pearl is an unofficial hobby project made by one person. Replies can take a while.
+
+        **Issues are public.** Never post a seed phrase, a private key, a wallet file or a password, and
+        remove your wallet address from everything you paste.
+
+        Questions about payouts, balances or accounts at a pool, about wallets, or about the Pearl network
+        itself cannot be answered here. Please ask the pool or the Pearl project.
+        Please write in English or Japanese.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Say what you want to do, and what you have tried so far.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `.\kotsubu-pearl.exe --version` prints, if you already have the miner.
+      placeholder: kotsubu-pearl 0.1.0
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I read the README, and I removed anything private from the text above.
+          required: true

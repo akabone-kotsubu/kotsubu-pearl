@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to report a problem
+    url: https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
+    about: What to include in a report, where to find it, and what not to post.

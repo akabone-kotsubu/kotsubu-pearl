@@ -1,0 +1,132 @@
+name: Bug report
+description: The miner does not work as the README says.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        kotsubu-pearl is an unofficial hobby project made by one person. Replies can take a while.
+
+        **Issues are public.** Never post a seed phrase, a private key, a wallet file or a password.
+        Remove your wallet address from everything you paste: the first lines in the miner's window and your
+        command line show it in full.
+
+        How to find each item below: [SUPPORT.md](https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md).
+        Please write in English or Japanese.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `.\kotsubu-pearl.exe --version` prints.
+      placeholder: kotsubu-pearl 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where the file came from
+      description: Only builds from the Releases page of this project can be looked into.
+      options:
+        - The Releases page of this project, and the SHA-256 matches
+        - The Releases page of this project, SHA-256 not checked
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead. When did it start? Does it happen every time?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      description: The command line, or the lines you changed in your copy of `start-example.bat`. Remove your wallet address.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: diag
+    attributes:
+      label: The line that starts with "diag:"
+      description: The miner prints it after an error. Leave this empty if there was none.
+      render: text
+  - type: input
+    id: exit-code
+    attributes:
+      label: Exit code
+      description: If the miner ended. `start-example.bat` prints it; in PowerShell, `$LASTEXITCODE` shows it.
+      placeholder: "1, 3 or 4"
+  - type: dropdown
+    id: self-test
+    attributes:
+      label: Self-test
+      description: The result of `.\kotsubu-pearl.exe --self-test`.
+      options:
+        - It passes
+        - It fails
+        - It does not start
+        - Not tried
+    validations:
+      required: true
+  - type: textarea
+    id: gpu
+    attributes:
+      label: GPU
+      description: What `.\kotsubu-pearl.exe --list-devices` prints. If it prints nothing, the name of your GPU and the NVIDIA driver version.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R and run `winver`.
+      placeholder: Windows 11, version 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: What the miner was doing
+      options:
+        - Mining with a pool
+        - Mining solo
+        - Not mining (self-test, tuning, another option)
+    validations:
+      required: true
+  - type: input
+    id: pool
+    attributes:
+      label: Pool
+      description: Host name and port, and whether it is the pool's TLS (SSL) port. Leave this empty if no pool was involved.
+      placeholder: "pool.example.com:1234, TLS"
+  - type: textarea
+    id: event-log
+    attributes:
+      label: Event log
+      description: The lines around the problem from `logs\kotsubu-pearl-<time>.jsonl`. You can also attach the file as a `.zip` in "What happened". Read the log first; it has your worker name and the pool's address.
+      render: text
+  - type: textarea
+    id: screen
+    attributes:
+      label: The last lines in the miner's window
+      description: Copy them as text if you can. Remove your wallet address.
+      render: text
+  - type: textarea
+    id: pc
+    attributes:
+      label: Anything unusual about the PC
+      description: Antivirus software that removed a file, overclocking or undervolting of the GPU, other programs that were using the GPU, more than one GPU.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed my wallet address, passwords and anything else private from the text above.
+          required: true
+        - label: I looked for an existing issue about this problem.
+          required: true

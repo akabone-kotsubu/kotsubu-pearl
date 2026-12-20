@@ -1,0 +1,162 @@
+# kotsubu-pearl — 適用於 NVIDIA 顯示卡的非官方 PearlHash 挖礦程式（Windows）
+
+[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
+
+> 本文是 README.md（英文）的譯文。如有出入，以英文版為準。
+
+**非官方。** 這是一個業餘興趣專案，與 Pearl 專案、NVIDIA 以及任何礦池均無關聯，也未獲得其認可。
+
+本程式以 *blackwell_pearl_miner*（bpm，ISC 授權條款，作者為該專案的貢獻者）為基礎，由 kotsubu 修改。
+https://github.com/pushsoftnow/blackwell_pearl_miner
+
+每一個份額（share）在送往礦池之前，都會先用 Pearl 官方驗證程式（`zk-pow`）檢查。
+
+提問與回報問題請使用英文或日文。
+請使用本專案在 GitHub 上的 Issues 頁面：https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+
+## 壓縮檔內容
+
+| 檔案 | 說明 |
+|---|---|
+| `kotsubu-pearl.exe` | 挖礦程式本體。它是單一檔案：旁邊不需要其他任何檔案。 |
+| `start-example.bat` | 啟動檔範例。複製一份，在複本中填入你的礦池和錢包，然後按兩下複本。 |
+| `README.md` | 本說明文件的英文原文（`README.<language>.md` 為各語言譯文）。 |
+| `LICENSE` | 本程式的授權條款（ISC）。 |
+| `THIRD_PARTY_NOTICES.md` | 本程式所使用的元件（Pearl、CUTLASS、CUDA 執行階段）。 |
+| `THIRD_PARTY_LICENSES.txt` | 連結進本程式的 Rust 函式庫的授權條款全文。 |
+| `SHA256SUMS.txt` | 壓縮檔內各檔案的 SHA-256。 |
+
+## 系統需求
+
+* Windows 10 或 11，64 位元
+* NVIDIA GeForce RTX 50 系列顯示卡（compute capability 12.0），至少 2 GiB 可用的顯示卡記憶體
+* 較新的 NVIDIA 顯示卡驅動程式（支援 CUDA 12.8 或更新版本的驅動程式）。**不需要**安裝 CUDA Toolkit。
+
+只在一張 RTX 50 系列顯示卡上測試過。同系列的其他顯示卡預期可以運作，但尚未試過。最近一次測試使用的是 NVIDIA 驅動程式 621.47。
+
+本版本僅適用於 RTX 50 系列。其中不含給較舊顯示卡（RTX 40 系列及更早）使用的程式碼。
+
+## 開始之前
+
+* **檢查下載的檔案。** 在 PowerShell 中執行 `Get-FileHash .\kotsubu-pearl.exe`，顯示的 SHA-256 必須與 `SHA256SUMS.txt` 中的相同（在舊式的命令提示字元中：`certutil -hashfile kotsubu-pearl.exe SHA256`）。請只從 https://github.com/akabone-kotsubu/kotsubu-pearl/releases 下載。
+* **防毒軟體。** 不論作者是誰，挖礦程式常被防毒軟體標示為可疑。請不要關閉防毒軟體。如果它提出警告，請先核對上面的雜湊值，再自行判斷。
+* **Windows 警告。** `kotsubu-pearl.exe` 沒有程式碼簽章。第一次執行下載的檔案時，Windows 可能會顯示 "Windows protected your PC"（中文為「Windows 已保護您的電腦」）。在決定是否執行之前，請先核對上面的雜湊值。
+* **溫度與耗電。** 挖礦時顯示卡會持續滿載。請留意溫度和耗電量。顯示卡達到 85 °C 時，程式會自行停止挖礦並結束（`--max-temp`）。程式既不會更改顯示卡的功耗上限，也不會更改它的時脈。
+
+## 快速開始
+
+1. 在 `kotsubu-pearl.exe` 所在的資料夾中開啟 PowerShell。
+
+2. 執行內建的自我測試。自我測試可離線執行，不需要礦池和錢包，大約十秒完成：
+
+   ```powershell
+   .\kotsubu-pearl.exe --self-test
+   ```
+
+   最後必須顯示 `self-test passed`。如果沒有顯示，請不要在這台電腦上用這個版本挖礦。
+
+3. 開始挖礦。礦池位址請以礦池自己的頁面為準：
+
+   ```powershell
+   .\kotsubu-pearl.exe --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+   ```
+
+   `YOUR_ADDRESS` 填礦池要求的內容（Pearl 地址或礦池帳號 ID）。`rig1` 是這台電腦的名稱，可以隨意取。
+
+   如果不想每次都輸入指令，可以複製 `start-example.bat`，用文字編輯器在複本中填入同樣的值，然後按兩下複本。
+
+4. 按 Ctrl+C 停止。程式會完成進行中的步驟，並等待礦池的最後回覆。再按一次 Ctrl+C 會立即結束。
+
+## 選項
+
+| 選項 | 意義 |
+|---|---|
+| `--pool URL` | 礦池端點：`HOST:PORT`、`stratum+tcp://HOST:PORT` 或 `stratum+ssl://HOST:PORT`（TLS）。每個備用礦池各再指定一次這個選項 |
+| `--wallet`, `--worker` | 登入礦池時所需的資訊 |
+| `--password TEXT` | 礦池密碼（礦池要求時填寫，預設 `x`） |
+| `--seconds N` | 執行 N 秒後停止（預設：不限時） |
+| `--device N` | 顯示卡編號（預設 0） |
+| `--list-devices` | 列出顯示卡及其用於 `--device` 的編號，然後結束 |
+| `--max-temp C` | 顯示卡達到此溫度時停止挖礦並結束（預設 85 °C） |
+| `--resume-temp C` | 加上此選項後，達到 `--max-temp` 時程式不會結束，而是等待，一旦顯示卡降到這裡指定的溫度，就重新開始挖礦。每次等待至少一分鐘；每當重新開始挖礦後不久又達到上限，等待時間就會加長。 |
+| `--max-rejects N` | 連續 N 個份額被拒絕後重新登入礦池（預設 10，0 表示永不） |
+| `--watchdog-seconds N` | 挖礦連續 N 秒沒有進展時（例如因為顯示卡不再回應），以結束代碼 4 結束（預設 300，0 表示關閉） |
+| `--api-port PORT` | 在 `http://127.0.0.1:PORT/` 以 JSON 提供狀態（預設關閉；僅限本機，唯讀） |
+| `--background` | 其他程式在用顯示卡運算時暫停 |
+| `--tune` | 在你的顯示卡上對程式隨附的核心（kernel）變體計時一次，此後就使用最快的那一個 |
+| `--log PATH` | 事件記錄檔，每行一筆 JSON（預設 `logs\kotsubu-pearl-<time>.jsonl`） |
+| `--cpu` | 用處理器而非顯示卡挖礦（實驗性功能，比顯示卡慢得多；需要 AVX2） |
+| `--json` | 不使用一般的顯示方式，而是把事件以每行一筆 JSON 輸出（供監控工具使用） |
+
+`.\kotsubu-pearl.exe --help` 會列出所有選項。
+
+使用 `stratum+ssl://` 時，程式會對照公用憑證授權單位和主機名稱來檢查礦池的憑證。沒有可以略過這項檢查的選項：使用自簽憑證的礦池會被拒絕。
+
+預設情況下，程式不會開啟任何用來接受外來連線的連接埠。加上 `--api-port PORT` 後，可透過 `http://127.0.0.1:PORT/` 以 JSON 讀取狀態（速度、份額、礦池、顯示卡溫度）。只有本機上的程式可以存取，且為唯讀（無法透過它停止或變更任何東西），錢包地址不會顯示（會以與事件記錄檔中相同的遮罩取代）。監控工具也可以讀取 `--json` 的輸出或事件記錄檔。
+
+## 多張顯示卡
+
+一個 `kotsubu-pearl.exe` 處理程序在一張顯示卡上挖礦。在有多張顯示卡的電腦上，請為每張顯示卡各啟動一個處理程序：`--device 0`、`--device 1`，依此類推。使用 `start-example.bat` 時，請為每張顯示卡各複製一份該檔案，並把這個選項寫進每份複本的 `EXTRA` 那一行。請為每個處理程序設定各自的 `--worker` 名稱，讓礦池把它們分開顯示。也請為每個處理程序設定各自的 `--log` 檔案。
+
+尚未在有多張顯示卡的電腦上試過。
+
+## 份額訊息行的意義
+
+| 螢幕顯示 | 意義 |
+|---|---|
+| `SHARE ACCEPTED` | 礦池接受了這個份額。 |
+| `SHARE STALE` | 份額送達時，礦池已經換到下一個任務。這不是故障：每個礦池都偶爾會發生。 |
+| `SHARE REJECTED` | 礦池因其他原因拒絕了這個份額。這種情況不應該發生。如果一再發生，請停止並回報。連續 10 個被拒絕後，程式會自動重新登入礦池（`--max-rejects`）。 |
+
+如果與礦池的連線中斷，程式會每隔幾秒重試一次，直到連線恢復。
+
+## 遇到問題時
+
+| 狀況 | 處理方式 |
+|---|---|
+| 按兩下 `kotsubu-pearl.exe` 後視窗立刻關閉 | 程式需要搭配選項執行。請從 PowerShell 啟動，或用 `start-example.bat` 的複本啟動。 |
+| Windows 顯示 "Windows protected your PC"（中文為「Windows 已保護您的電腦」） | 這個檔案沒有程式碼簽章，而且對 Windows 來說是新檔案。請先核對 SHA-256，再自行判斷。 |
+| `kotsubu-pearl.exe` 或 `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` 不見了 | 被你的防毒軟體移除了。請參閱「開始之前」。 |
+| `this build has no kernels for ...` | 這張顯示卡不是 RTX 50 系列顯示卡。本版本無法使用它。 |
+| `invalid device ordinal` | 沒有 `--device` 所指定編號的顯示卡。第一張顯示卡是 0。 |
+| 其他的 `CUDA ... failed` | 請更新 NVIDIA 驅動程式，重新啟動電腦，然後再執行一次 `--self-test`。 |
+| `TLS handshake ... invalid peer certificate` | 礦池的憑證未通過檢查。請檢查主機名稱，並確認連接埠是礦池的 TLS（SSL）連接埠。 |
+| `pool did not authorize` | 礦池沒有接受登入。請把 `--wallet` 和 `--worker` 與礦池自己的頁面對照。 |
+| `mining stopped: GPU temperature ...` | 顯示卡達到了 `--max-temp` 的上限。再次啟動前請先改善散熱。這種情況下 kotsubu-pearl 以結束代碼 3 結束，因此你自己撰寫的自動重新啟動腳本可以把這次停止與錯誤區分開，讓它保持停止。加上 `--resume-temp C` 後，程式不會在此結束，而是等待顯示卡降到該溫度後繼續挖礦。如果希望程式在散熱出問題之後保持停止，請不要加上這個選項。 |
+| `WATCHDOG: mining made no progress ...` | 顯示卡不再回應，程式已以結束代碼 4 結束。`start-example.bat` 會自動重新啟動它（最多 5 次）。如果一再發生，請更新 NVIDIA 驅動程式，把顯示卡的任何超頻或降壓設定都還原為預設值，並檢查電腦的電源供應器與散熱。 |
+| 大部分份額都是 `SHARE STALE` | 請檢查你的網路連線，或選擇離你較近的礦池伺服器。 |
+| 視窗不再出現新的行 | 視窗暫停了輸出：在視窗內點擊並選取文字時會這樣。請按 Esc 或 Enter。這段期間挖礦仍在繼續，事件記錄檔中保留了所有的行。 |
+
+回報問題時，請附上：以 `diag:` 開頭的那一行（程式在發生錯誤後會顯示它）、你的顯示卡名稱、你的 Windows 版本、你執行的指令（去掉你的錢包地址）、以及 `logs\` 中的事件記錄檔。
+
+## 開發者費用
+
+本版本有 1 % 的時間為開發者挖礦：每為你挖礦大約一小時之後，就為開發者挖礦 36 秒。在礦池挖礦時，程式每隔固定時間會在同一個礦池另外登入一次（礦工名稱 `devfee`），工作一小段時間，然後回到你自己的登入；這段期間你自己的連線保持不斷。每一段都會顯示在螢幕上，並記錄在事件記錄檔中（`fee_slice`）。
+第一段大約在啟動後 30 分鐘開始。
+費率在本版本中是固定的，沒有變更或關閉它的選項。執行 `.\kotsubu-pearl.exe --fee-info` 可以顯示本版本的開發者費用。
+
+## 程式會在你的電腦上寫入什麼
+
+* `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — 顯示卡核心（kernel）函式庫。第一次啟動時從 `kotsubu-pearl.exe` 中寫出；之後只要這個檔案不見了，或與程式內的那一份不同，就會再寫出一次。
+* `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — `--tune` 的結果。
+* 目前資料夾下的 `logs\kotsubu-pearl-<time>.jsonl` — 事件記錄檔。你的錢包地址不會寫入其中：在它的位置上，記錄檔只記錄每個 Pearl 地址開頭都有的前綴，以及你的地址的長度，例如 `prl1...(62 characters)`。記錄檔中仍有你的礦工名稱和礦池位址，所以分享記錄檔之前，請先看過一遍。
+* `logs\accepted-pool-proof.json` — 礦池最近一次接受的份額。
+
+程式只連線到你指定的一個或多個礦池。它不會檢查更新，也不會傳送使用資料。
+
+## 測試狀態
+
+已確認和尚未確認的項目：
+
+* 已確認：自我測試；在兩個礦池上挖礦（一張 RTX 50 系列顯示卡）：在第一個礦池上透過一般 TCP 連線和 TLS 連線（最長一次執行 2 小時），在第二個礦池上透過一般 TCP 連線執行了 15 分鐘。
+* 只在程式內建的測試礦池上確認過、未在真實礦池上確認：連線中斷後的重新連線。
+* 這個版本本身已在第一個礦池上透過 TLS 執行過 35 分鐘。在這 35 分鐘內，這個版本切換到用於開發者費用的登入再切換回來，共一個來回。不論是在使用者的登入上，還是在用於開發者費用的登入上，每一個份額都被接受。其餘的執行，用的是幾個較早的版本。
+* 尚未確認：超過 2 小時的連續執行、其他礦池、其他顯示卡、多張顯示卡、既從未安裝過 CUDA Toolkit 也從未安裝過 Visual Studio 的電腦。
+
+請把它當作早期版本看待。
+
+## 授權條款
+
+ISC，請見 `LICENSE`。第三方元件適用各自的授權條款，請見 `THIRD_PARTY_NOTICES.md` 和 `THIRD_PARTY_LICENSES.txt`。
+
+本軟體依「現狀」提供，不附帶任何擔保。使用風險由你自行承擔。

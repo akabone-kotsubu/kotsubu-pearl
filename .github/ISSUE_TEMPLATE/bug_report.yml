@@ -24,12 +24,13 @@ body:
   - type: dropdown
     id: source
     attributes:
-      label: Where the file came from
-      description: Only builds from the Releases page of this project can be looked into.
+      label: Download check
+      description: Where the file came from, and whether its SHA-256 matches `SHA256SUMS.txt`. Only builds from the Releases page of this project can be looked into.
       options:
-        - The Releases page of this project, and the SHA-256 matches
-        - The Releases page of this project, SHA-256 not checked
-        - Somewhere else
+        - Not checked
+        - From the Releases page of this project, and the SHA-256 matches
+        - From the Releases page of this project, SHA-256 not compared
+        - From somewhere else
     validations:
       required: true
   - type: textarea
@@ -65,10 +66,10 @@ body:
       label: Self-test
       description: The result of `.\kotsubu-pearl.exe --self-test`.
       options:
+        - Not tried
         - It passes
         - It fails
         - It does not start
-        - Not tried
     validations:
       required: true
   - type: textarea

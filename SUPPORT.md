@@ -21,6 +21,9 @@ For a question on how to use the miner, choose **Question**.
 
 One problem per issue, please.
 
+A security problem does not belong in a public issue. How to report one in private:
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SECURITY.md
+
 ## What to include, and where to find it
 
 | Item | Where to find it |

@@ -11,8 +11,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 每一個份額（share）在送往礦池之前，都會先用 Pearl 官方驗證程式（`zk-pow`）檢查。
 
-提問與回報問題請使用英文或日文。
-請使用本專案在 GitHub 上的 Issues 頁面：https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+提問與回報問題，請使用本專案在 GitHub 上的 Issues 頁面：https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## 壓縮檔內容
 
@@ -128,6 +127,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | 視窗不再出現新的行 | 視窗暫停了輸出：在視窗內點擊並選取文字時會這樣。請按 Esc 或 Enter。這段期間挖礦仍在繼續，事件記錄檔中保留了所有的行。 |
 
 回報問題時，請附上：以 `diag:` 開頭的那一行（程式在發生錯誤後會顯示它）、你的顯示卡名稱、你的 Windows 版本、你執行的指令（去掉你的錢包地址）、以及 `logs\` 中的事件記錄檔。
+問題回報指南說明了上述各項在哪裡可以找到，以及哪些內容不能張貼：
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## 開發者費用
 

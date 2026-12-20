@@ -12,8 +12,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 Cada share se comprueba con el verificador oficial de Pearl (`zk-pow`) antes de enviarlo al pool.
 
-Preguntas e informes de errores: por favor, en inglés o en japonés.
-Use la página de Issues de este proyecto en GitHub: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+Para preguntas e informes de errores, use la página de Issues de este proyecto en GitHub: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## Qué contiene este paquete
 
@@ -152,6 +151,8 @@ Si se pierde la conexión con el pool, el minero lo intenta de nuevo cada pocos 
 Cuando informe de un problema, incluya por favor: la línea que empieza por `diag:` (el minero la muestra después
 de un error), el nombre de su GPU, su versión de Windows, el comando que ejecutó (quitando la dirección de su
 billetera), y el registro de eventos de `logs\`.
+La guía para informar de problemas indica dónde encontrar cada uno de estos datos y qué no se debe publicar:
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## Comisión del desarrollador
 

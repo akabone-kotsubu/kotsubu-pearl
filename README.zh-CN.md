@@ -11,8 +11,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 每一个份额（share）在提交给矿池之前，都会先用 Pearl 官方验证程序（`zk-pow`）检查。
 
-提问和报告问题请使用英文或日文。
-请使用本项目在 GitHub 上的 Issues 页面：https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+提问和报告问题，请使用本项目在 GitHub 上的 Issues 页面：https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## 压缩包内容
 
@@ -137,6 +136,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 报告问题时，请附上：以 `diag:` 开头的那一行（程序在出错后会输出它）、你的显卡名称、你的 Windows 版本、
 你运行的命令（去掉你的钱包地址）、以及 `logs\` 中的事件日志。
+问题报告指南说明了上述各项在哪里可以找到，以及哪些内容不能发布：
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## 开发者费用
 

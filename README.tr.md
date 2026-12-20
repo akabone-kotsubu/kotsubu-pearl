@@ -13,8 +13,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 Her pay, havuza gönderilmeden önce resmî Pearl doğrulayıcısı (`zk-pow`) ile denetlenir.
 
-Sorular ve hata bildirimleri: lütfen İngilizce veya Japonca yazın.
-Bu projenin GitHub'daki Issues sayfasını kullanın: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+Sorular ve hata bildirimleri için lütfen bu projenin GitHub'daki Issues sayfasını kullanın: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## Bu pakette neler var
 
@@ -152,6 +151,8 @@ Havuzla bağlantı koparsa madenci, bağlantı geri gelene kadar birkaç saniyed
 Bir sorun bildirirken lütfen şunları ekleyin: `diag:` ile başlayan satır (madenci bunu bir hatadan sonra
 yazdırır), GPU'nuzun adı, Windows sürümünüz, çalıştırdığınız komut (cüzdan adresiniz çıkarılmış olarak) ve `logs\`
 klasöründeki olay günlüğü.
+Sorun bildirme kılavuzu, bunların her birini nerede bulacağınızı ve neleri paylaşmamanız gerektiğini anlatır:
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## Geliştirici ücreti
 

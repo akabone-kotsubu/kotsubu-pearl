@@ -13,8 +13,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 シェア（計算結果の報告）は、プールへ送る前に必ず Pearl 公式の検証プログラム（`zk-pow`）で確かめます。
 
-質問や不具合の報告は、英語か日本語でお願いします。
-窓口は、GitHub にあるこのプロジェクトの Issues のページです: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+質問や不具合の報告の窓口は、GitHub にあるこのプロジェクトの Issues のページです: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## この配布物の中身
 
@@ -149,6 +148,8 @@ GPU が複数ある PC では試していません。
 
 不具合を報告するときは、次のものを添えてください: `diag:` で始まる行（エラーのあとにマイナーが表示します）、
 お使いの GPU の名前、Windows のバージョン、実行したコマンド（ウォレットのアドレスを取り除いたもの）、`logs\` にある出来事の記録。
+不具合の報告の手引きに、それぞれをどこで調べられるかと、載せてはいけないものをまとめています:
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## 開発者手数料
 

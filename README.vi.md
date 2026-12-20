@@ -12,8 +12,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 Mọi share đều được kiểm tra bằng trình xác minh chính thức của Pearl (`zk-pow`) trước khi gửi lên pool.
 
-Câu hỏi và báo lỗi: vui lòng viết bằng tiếng Anh hoặc tiếng Nhật.
-Hãy dùng trang Issues của dự án này trên GitHub: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+Để đặt câu hỏi và báo lỗi, vui lòng dùng trang Issues của dự án này trên GitHub: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## Trong gói này có gì
 
@@ -145,6 +144,8 @@ Nếu mất kết nối tới pool, phần mềm sẽ thử lại vài giây m�
 
 Khi báo lỗi, vui lòng gửi kèm: dòng bắt đầu bằng `diag:` (phần mềm in dòng này sau khi có lỗi), tên GPU của bạn, phiên bản
 Windows của bạn, lệnh bạn đã chạy (đã bỏ địa chỉ ví của bạn đi), và nhật ký sự kiện trong `logs\`.
+Bản hướng dẫn báo lỗi cho biết có thể tìm từng mục nêu trên ở đâu và những gì bạn không được đăng:
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## Phí nhà phát triển
 

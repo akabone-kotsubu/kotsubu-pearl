@@ -12,8 +12,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
 모든 셰어(share)는 풀로 보내기 전에 Pearl 공식 검증 프로그램(`zk-pow`)으로 확인합니다.
 
-질문과 오류 제보는 영어 또는 일본어로 부탁드립니다.
-GitHub에 있는 이 프로젝트의 Issues 페이지를 이용해 주세요: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
+질문과 오류 제보는 GitHub에 있는 이 프로젝트의 Issues 페이지를 이용해 주세요: https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
 ## 이 패키지에 들어 있는 것
 
@@ -147,6 +146,8 @@ GPU가 여러 개인 PC에서는 테스트해 보지 않았습니다.
 
 문제를 제보할 때는 다음을 함께 보내 주세요: `diag:`로 시작하는 줄(오류가 난 뒤 프로그램이 출력합니다),
 사용 중인 GPU의 이름, 사용 중인 Windows 버전, 실행한 명령(지갑 주소는 지운 상태로), 그리고 `logs\`에 있는 이벤트 로그.
+문제 제보 안내서에는 위의 각 항목을 어디에서 찾을 수 있는지와 올려서는 안 되는 내용이 정리되어 있습니다:
+https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 ## 개발자 수수료
 

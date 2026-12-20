@@ -85,7 +85,7 @@ Esta versión es solo para la serie RTX 50. No incluye código para tarjetas má
 |---|---|
 | `--pool URL` | Dirección del pool: `HOST:PORT`, `stratum+tcp://HOST:PORT` o `stratum+ssl://HOST:PORT` (TLS). Vuelva a indicar la opción para cada pool de respaldo |
 | `--wallet`, `--worker` | Lo que el pool pide al iniciar sesión |
-| `--password TEXT` | Contraseña del pool, si su pool la pide (por defecto `x`) |
+| `--password TEXT` | Contraseña del pool, si su pool la pide. Sin esta opción, el minero usa la variable de entorno `POOL_PASSWORD` si está definida, y `x` si no lo está |
 | `--seconds N` | Detenerse tras N segundos (por defecto: sin límite) |
 | `--device N` | Número de GPU (por defecto 0) |
 | `--list-devices` | Mostrar las GPU con sus números para `--device` y terminar |
@@ -100,7 +100,18 @@ Esta versión es solo para la serie RTX 50. No incluye código para tarjetas má
 | `--cpu` | Minar con el procesador en lugar de la GPU (experimental, mucho más lento que una GPU; requiere AVX2) |
 | `--json` | Mostrar los eventos como líneas JSON en lugar de la vista normal (para herramientas de supervisión) |
 
-`.\kotsubu-pearl.exe --help` muestra todas las opciones.
+`.\kotsubu-pearl.exe --help` muestra más opciones.
+
+El código de salida de `kotsubu-pearl.exe` indica a un script cómo terminó una ejecución de minado:
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Usted pulsó Ctrl+C una vez, o se cumplió el tiempo de `--seconds` y el pool había aceptado al menos un share |
+| 1 | Un error. El programa también termina con este código ante algunos errores en las opciones de la línea de comandos |
+| 2 | Los demás errores en las opciones de la línea de comandos, por ejemplo una opción que no existe; o se cumplió el tiempo de `--seconds` y el pool no había aceptado ningún share |
+| 3 | La GPU alcanzó el límite de `--max-temp`, o el límite de potencia de la GPU no era el indicado con `--power-limit` |
+| 4 | El minado no avanzó durante el tiempo de `--watchdog-seconds` |
+| 130 | Usted pulsó Ctrl+C por segunda vez |
 
 Con `stratum+ssl://`, el certificado del pool se comprueba contra las autoridades de certificación públicas y
 contra el nombre de host. No hay ninguna opción para omitir esa comprobación: un pool con un certificado
@@ -161,18 +172,22 @@ minero abre a intervalos regulares, durante un breve periodo, una segunda sesió
 `devfee`) y después vuelve a la sesión de usted; mientras tanto, la conexión de usted sigue abierta. Cada periodo
 se muestra en pantalla y en el registro de eventos (`fee_slice`).
 El primer periodo llega unos 30 minutos después del inicio.
+La cuenta empieza de nuevo desde cero cada vez que se inicia el programa. Una ejecución que termina antes del primer periodo no tiene ningún periodo. Una ejecución que termina poco después del primer periodo ha minado para el desarrollador hasta aproximadamente un 2 % del tiempo de esa ejecución.
+El tiempo durante el cual el PC está suspendido no se cuenta.
 El porcentaje es fijo en esta versión: no hay ninguna opción para cambiarlo ni para desactivarlo. `.\kotsubu-pearl.exe --fee-info` muestra la comisión de esta versión.
+La dirección del desarrollador no se muestra en pantalla. En el registro de eventos se sustituye por la misma máscara que se aplica a la dirección de usted.
 
 ## Qué escribe el minero en su equipo
 
 * `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — la biblioteca de kernels para la GPU. Se escribe a partir de `kotsubu-pearl.exe` en el
   primer inicio, y de nuevo siempre que el archivo falte o sea distinto de la copia que hay dentro del programa.
+  Una versión nueva del programa con una biblioteca modificada escribe un archivo nuevo con otro nombre, y el archivo antiguo permanece. Puede borrar los archivos antiguos mientras el minero no esté en ejecución.
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — el resultado de `--tune`.
 * `logs\kotsubu-pearl-<time>.jsonl` en la carpeta actual — el registro de eventos. La dirección de su billetera no se escribe
   en él: en su lugar, el registro solo tiene el prefijo con el que empieza toda dirección de Pearl, y la longitud
-  de la dirección, como en `prl1...(62 characters)`. Aun así, el registro contiene su nombre de worker y la
+  de la dirección, como en `prl1...(63 characters)`. Un nombre de inicio de sesión de menos de 8 caracteres (por ejemplo, un nombre corto de cuenta del pool) se escribe tal cual. Aun así, el registro contiene su nombre de worker y la
   dirección del pool, así que lea un registro antes de compartirlo.
-* `logs\accepted-pool-proof.json` — el último share que aceptó el pool.
+* `accepted-pool-proof.json` en la carpeta del registro de eventos — el último share que aceptó el pool. Mientras el minero escribe este archivo, hay por un momento un archivo temporal junto a él (`accepted-pool-proof.json.<number>.tmp`).
 
 Solo se conecta al pool o a los pools que usted indique. No tiene comprobación de actualizaciones y no envía datos de uso.
 

@@ -72,7 +72,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 |---|---|
 | `--pool URL` | 礦池端點：`HOST:PORT`、`stratum+tcp://HOST:PORT` 或 `stratum+ssl://HOST:PORT`（TLS）。每個備用礦池各再指定一次這個選項 |
 | `--wallet`, `--worker` | 登入礦池時所需的資訊 |
-| `--password TEXT` | 礦池密碼（礦池要求時填寫，預設 `x`） |
+| `--password TEXT` | 礦池密碼（礦池要求時填寫）。不加這個選項時，如果已設定環境變數 `POOL_PASSWORD`，程式就使用它的值；沒有設定則使用 `x` |
 | `--seconds N` | 執行 N 秒後停止（預設：不限時） |
 | `--device N` | 顯示卡編號（預設 0） |
 | `--list-devices` | 列出顯示卡及其用於 `--device` 的編號，然後結束 |
@@ -87,7 +87,18 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `--cpu` | 用處理器而非顯示卡挖礦（實驗性功能，比顯示卡慢得多；需要 AVX2） |
 | `--json` | 不使用一般的顯示方式，而是把事件以每行一筆 JSON 輸出（供監控工具使用） |
 
-`.\kotsubu-pearl.exe --help` 會列出所有選項。
+`.\kotsubu-pearl.exe --help` 會列出更多選項。
+
+腳本可以根據 `kotsubu-pearl.exe` 的結束代碼判斷一次挖礦執行是怎樣結束的：
+
+| 結束代碼 | 意義 |
+|---|---|
+| 0 | 你按了一次 Ctrl+C；或者 `--seconds` 的時間已到，而且礦池在此之前至少接受了一個份額 |
+| 1 | 發生錯誤。命令列選項中的某些錯誤也會使程式以此代碼結束 |
+| 2 | 命令列選項中的其餘錯誤，例如不存在的選項；或者 `--seconds` 的時間已到，而礦池在此之前沒有接受任何份額 |
+| 3 | 顯示卡達到了 `--max-temp` 的上限；或者顯示卡的功耗上限與 `--power-limit` 指定的值不同 |
+| 4 | 在 `--watchdog-seconds` 規定的時間內，挖礦沒有進展 |
+| 130 | 你第二次按了 Ctrl+C |
 
 使用 `stratum+ssl://` 時，程式會對照公用憑證授權單位和主機名稱來檢查礦池的憑證。沒有可以略過這項檢查的選項：使用自簽憑證的礦池會被拒絕。
 
@@ -134,14 +145,17 @@ https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 本版本有 1 % 的時間為開發者挖礦：每為你挖礦大約一小時之後，就為開發者挖礦 36 秒。在礦池挖礦時，程式每隔固定時間會在同一個礦池另外登入一次（礦工名稱 `devfee`），工作一小段時間，然後回到你自己的登入；這段期間你自己的連線保持不斷。每一段都會顯示在螢幕上，並記錄在事件記錄檔中（`fee_slice`）。
 第一段大約在啟動後 30 分鐘開始。
+每次啟動程式，計時都從零重新開始。在第一段開始之前就結束的執行，一段也沒有。在第一段之後不久就結束的執行，為開發者挖礦的時間最多約占這次執行時間的 2 %。
+電腦睡眠的時間不計入。
 費率在本版本中是固定的，沒有變更或關閉它的選項。執行 `.\kotsubu-pearl.exe --fee-info` 可以顯示本版本的開發者費用。
+開發者的地址不會顯示在螢幕上。在事件記錄檔中，它會以與你自己的地址相同的方式被遮蔽。
 
 ## 程式會在你的電腦上寫入什麼
 
-* `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — 顯示卡核心（kernel）函式庫。第一次啟動時從 `kotsubu-pearl.exe` 中寫出；之後只要這個檔案不見了，或與程式內的那一份不同，就會再寫出一次。
+* `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — 顯示卡核心（kernel）函式庫。第一次啟動時從 `kotsubu-pearl.exe` 中寫出；之後只要這個檔案不見了，或與程式內的那一份不同，就會再寫出一次。如果新版本程式中的函式庫有變動，程式會用另一個檔名寫出新檔案，舊檔案仍會保留。舊檔案可以在程式沒有執行時刪除。
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — `--tune` 的結果。
-* 目前資料夾下的 `logs\kotsubu-pearl-<time>.jsonl` — 事件記錄檔。你的錢包地址不會寫入其中：在它的位置上，記錄檔只記錄每個 Pearl 地址開頭都有的前綴，以及你的地址的長度，例如 `prl1...(62 characters)`。記錄檔中仍有你的礦工名稱和礦池位址，所以分享記錄檔之前，請先看過一遍。
-* `logs\accepted-pool-proof.json` — 礦池最近一次接受的份額。
+* 目前資料夾下的 `logs\kotsubu-pearl-<time>.jsonl` — 事件記錄檔。你的錢包地址不會寫入其中：在它的位置上，記錄檔只記錄每個 Pearl 地址開頭都有的前綴，以及你的地址的長度，例如 `prl1...(63 characters)`。少於 8 個字元的登入名稱（例如較短的礦池帳號名稱）會原樣寫入。記錄檔中仍有你的礦工名稱和礦池位址，所以分享記錄檔之前，請先看過一遍。
+* 與事件記錄檔在同一個資料夾中的 `accepted-pool-proof.json` — 礦池最近一次接受的份額。程式寫入這個檔案時，旁邊會短暫出現一個暫存檔（`accepted-pool-proof.json.<number>.tmp`）。
 
 程式只連線到你指定的一個或多個礦池。它不會檢查更新，也不會傳送使用資料。
 

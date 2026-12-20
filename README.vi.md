@@ -82,7 +82,7 @@ Bản này chỉ dành cho dòng RTX 50. Bản này không chứa mã cho các c
 |---|---|
 | `--pool URL` | Địa chỉ pool: `HOST:PORT`, `stratum+tcp://HOST:PORT` hoặc `stratum+ssl://HOST:PORT` (TLS). Ghi thêm tùy chọn này một lần nữa cho mỗi pool dự phòng |
 | `--wallet`, `--worker` | Thông tin pool yêu cầu khi đăng nhập |
-| `--password TEXT` | Mật khẩu của pool, nếu pool yêu cầu (mặc định `x`) |
+| `--password TEXT` | Mật khẩu của pool, nếu pool yêu cầu. Khi không có tùy chọn này, phần mềm dùng biến môi trường `POOL_PASSWORD` nếu biến đó đã được đặt, và dùng `x` nếu chưa được đặt |
 | `--seconds N` | Dừng sau N giây (mặc định: không giới hạn) |
 | `--device N` | Số thứ tự GPU (mặc định 0) |
 | `--list-devices` | Liệt kê các GPU kèm số thứ tự dùng cho `--device`, rồi thoát |
@@ -97,7 +97,18 @@ Bản này chỉ dành cho dòng RTX 50. Bản này không chứa mã cho các c
 | `--cpu` | Đào bằng CPU thay vì GPU (thử nghiệm, chậm hơn GPU rất nhiều; cần AVX2) |
 | `--json` | In các sự kiện dưới dạng các dòng JSON thay cho màn hình hiển thị thông thường (dành cho công cụ giám sát) |
 
-`.\kotsubu-pearl.exe --help` liệt kê mọi tùy chọn.
+`.\kotsubu-pearl.exe --help` liệt kê thêm các tùy chọn khác.
+
+Mã thoát của `kotsubu-pearl.exe` cho một script biết việc đào đã kết thúc như thế nào:
+
+| Mã thoát | Ý nghĩa |
+|---|---|
+| 0 | Bạn đã nhấn Ctrl+C một lần, hoặc thời gian của `--seconds` đã hết và pool đã chấp nhận ít nhất một share |
+| 1 | Có lỗi. Chương trình cũng kết thúc bằng mã này với một số loại lỗi trong các tùy chọn trên dòng lệnh |
+| 2 | Các lỗi khác trong các tùy chọn trên dòng lệnh, ví dụ một tùy chọn không tồn tại; hoặc thời gian của `--seconds` đã hết và pool chưa chấp nhận share nào |
+| 3 | GPU đã chạm giới hạn của `--max-temp`, hoặc giới hạn công suất của GPU khác với giá trị đặt bằng `--power-limit` |
+| 4 | Việc đào không tiến triển trong suốt thời gian của `--watchdog-seconds` |
+| 130 | Bạn đã nhấn Ctrl+C lần thứ hai |
 
 Với `stratum+ssl://`, chứng chỉ của pool được kiểm tra dựa trên các tổ chức cấp chứng chỉ công khai và dựa trên
 tên máy chủ. Không có tùy chọn nào để bỏ qua bước kiểm tra này: pool dùng chứng chỉ tự ký sẽ bị từ chối.
@@ -154,17 +165,21 @@ phần mềm mở một phiên đăng nhập thứ hai tại cùng pool đó (t�
 phiên đăng nhập của bạn; trong lúc đó kết nối của bạn vẫn được giữ. Mỗi lần chuyển đều hiện trên màn hình và
 trong nhật ký sự kiện (`fee_slice`).
 Lần chuyển đầu tiên diễn ra khoảng 30 phút sau khi khởi động.
+Việc tính thời gian bắt đầu lại từ 0 mỗi lần phần mềm khởi động. Một lần chạy kết thúc trước lần chuyển đầu tiên thì không có lần chuyển nào. Một lần chạy kết thúc không lâu sau lần chuyển đầu tiên thì đã đào cho nhà phát triển tối đa khoảng 2 % thời gian của lần chạy đó.
+Thời gian máy tính ở chế độ ngủ không được tính.
 Tỷ lệ này là cố định trong bản này; không có tùy chọn nào để thay đổi hay tắt nó. Lệnh `.\kotsubu-pearl.exe --fee-info` in ra mức phí của bản này.
+Địa chỉ của nhà phát triển không được hiển thị trên màn hình. Trong nhật ký sự kiện, địa chỉ đó được che giống như địa chỉ của chính bạn.
 
 ## Phần mềm ghi gì lên máy của bạn
 
 * `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — thư viện kernel cho GPU. Tệp này được ghi ra từ `kotsubu-pearl.exe` ở lần khởi động đầu
   tiên, và được ghi ra lần nữa mỗi khi tệp bị thiếu hoặc khác với bản sao bên trong phần mềm.
+  Một phiên bản mới của phần mềm có thư viện đã thay đổi sẽ ghi ra một tệp mới với tên khác, còn tệp cũ vẫn được giữ lại. Bạn có thể xóa các tệp cũ khi phần mềm không chạy.
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — kết quả của `--tune`.
 * `logs\kotsubu-pearl-<time>.jsonl` trong thư mục hiện tại — nhật ký sự kiện. Địa chỉ ví của bạn không được ghi vào đó: thay cho
-  địa chỉ, nhật ký chỉ có phần tiền tố mà mọi địa chỉ Pearl đều có ở đầu, cùng với độ dài của địa chỉ, như trong `prl1...(62 characters)`. Nhật ký vẫn có tên worker của bạn và địa chỉ của
+  địa chỉ, nhật ký chỉ có phần tiền tố mà mọi địa chỉ Pearl đều có ở đầu, cùng với độ dài của địa chỉ, như trong `prl1...(63 characters)`. Tên đăng nhập ngắn hơn 8 ký tự (ví dụ một tên tài khoản pool ngắn) được ghi nguyên văn. Nhật ký vẫn có tên worker của bạn và địa chỉ của
   pool, vì vậy hãy đọc nhật ký trước khi chia sẻ.
-* `logs\accepted-pool-proof.json` — share gần nhất được pool chấp nhận.
+* `accepted-pool-proof.json` trong thư mục của nhật ký sự kiện — share gần nhất được pool chấp nhận. Trong lúc phần mềm ghi tệp này, bên cạnh nó có một tệp tạm trong chốc lát (`accepted-pool-proof.json.<number>.tmp`).
 
 Phần mềm chỉ kết nối tới pool hoặc các pool mà bạn chỉ định. Phần mềm không kiểm tra bản cập nhật và không gửi dữ liệu sử dụng.
 

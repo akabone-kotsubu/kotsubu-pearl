@@ -80,7 +80,7 @@ This build is for the RTX 50 series only. It carries no code for older cards (RT
 |---|---|
 | `--pool URL` | Pool endpoint: `HOST:PORT`, `stratum+tcp://HOST:PORT`, or `stratum+ssl://HOST:PORT` (TLS). Give the option again for each backup pool |
 | `--wallet`, `--worker` | What the pool asks for at login |
-| `--password TEXT` | Pool password, if your pool asks for one (default `x`) |
+| `--password TEXT` | Pool password, if your pool asks for one. Without this option the miner uses the environment variable `POOL_PASSWORD` if it is set, and `x` if it is not |
 | `--seconds N` | Stop after N seconds (default: no limit) |
 | `--device N` | GPU number (default 0) |
 | `--list-devices` | List the GPUs with their numbers for `--device`, then exit |
@@ -95,7 +95,18 @@ This build is for the RTX 50 series only. It carries no code for older cards (RT
 | `--cpu` | Mine on the processor instead of the GPU (experimental, far slower than a GPU; needs AVX2) |
 | `--json` | Print the events as JSON lines instead of the normal display (for monitoring tools) |
 
-`.\kotsubu-pearl.exe --help` lists every option.
+`.\kotsubu-pearl.exe --help` lists more options.
+
+The exit code of `kotsubu-pearl.exe` tells a script how a mining run ended:
+
+| Exit code | Meaning |
+|---|---|
+| 0 | You pressed Ctrl+C once, or the time of `--seconds` was over and the pool had accepted at least one share |
+| 1 | An error. The program also ends with this code after some mistakes in the options on the command line |
+| 2 | The other mistakes in the options on the command line, for example an option that does not exist; or the time of `--seconds` was over and the pool had accepted no share |
+| 3 | The GPU reached the limit of `--max-temp`, or the GPU's power limit was not the one given with `--power-limit` |
+| 4 | Mining made no progress for the time of `--watchdog-seconds` |
+| 130 | You pressed Ctrl+C a second time |
 
 With `stratum+ssl://` the pool's certificate is checked against the public certificate authorities and against
 the host name. There is no option to skip that check: a pool with a self-signed certificate is refused.
@@ -153,17 +164,21 @@ second login at the same pool (worker name `devfee`) for a short slice at regula
 your own login; your connection stays open meanwhile. Each slice is shown on screen and in the event log
 (`fee_slice`).
 The first slice comes about 30 minutes after the start.
+The count starts again from zero each time the program starts. A run that ends before the first slice has no slice. A run that ends soon after the first slice has mined for the developer for up to about 2 % of the run's time.
+Time during which the PC sleeps is not counted.
 The rate is fixed in this build; there is no option to change it or to switch it off. `.\kotsubu-pearl.exe --fee-info` prints the fee of this build.
+The developer's address is not shown on screen. In the event log it is masked in the same way as your own address.
 
 ## What the miner writes on your PC
 
 * `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — the GPU kernel library. It is written from `kotsubu-pearl.exe` at the first start, and
   again whenever the file is missing or differs from the copy inside the program.
+  A new version of the program with a changed library writes a new file under another name, and the old file stays. You can delete old files while the miner is not running.
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — the result of `--tune`.
 * `logs\kotsubu-pearl-<time>.jsonl` in the current folder — the event log. Your wallet address is not written to it: in its
-  place the log has only the prefix that every Pearl address begins with, and the length of the address, as in `prl1...(62 characters)`. The log still has your worker name and the pool's
+  place the log has only the prefix that every Pearl address begins with, and the length of the address, as in `prl1...(63 characters)`. A login name shorter than 8 characters (a short pool account name, for example) is written as it is. The log still has your worker name and the pool's
   address, so read a log before you share it.
-* `logs\accepted-pool-proof.json` — the last share the pool accepted.
+* `accepted-pool-proof.json` in the folder of the event log — the last share the pool accepted. While the miner writes this file, a temporary file is beside it for a moment (`accepted-pool-proof.json.<number>.tmp`).
 
 It connects only to the pool or pools you name. It has no update check and sends no usage data.
 

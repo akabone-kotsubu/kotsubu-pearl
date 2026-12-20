@@ -86,7 +86,7 @@ Bu derleme yalnızca RTX 50 serisi içindir. Daha eski kartlar (RTX 40 serisi ve
 |---|---|
 | `--pool URL` | Havuz adresi: `HOST:PORT`, `stratum+tcp://HOST:PORT` veya `stratum+ssl://HOST:PORT` (TLS). Her yedek havuz için seçeneği yeniden verin |
 | `--wallet`, `--worker` | Oturum açılırken havuzun istediği değerler |
-| `--password TEXT` | Havuz parolası, havuzunuz isterse (varsayılan `x`) |
+| `--password TEXT` | Havuz parolası, havuzunuz isterse. Bu seçenek verilmezse madenci, `POOL_PASSWORD` ortam değişkeni ayarlıysa onun değerini, ayarlı değilse `x` değerini kullanır |
 | `--seconds N` | N saniye sonra durur (varsayılan: sınırsız) |
 | `--device N` | GPU numarası (varsayılan 0) |
 | `--list-devices` | GPU'ları `--device` için numaralarıyla listeler ve sonlanır |
@@ -101,7 +101,18 @@ Bu derleme yalnızca RTX 50 serisi içindir. Daha eski kartlar (RTX 40 serisi ve
 | `--cpu` | GPU yerine işlemcide madencilik yapar (deneysel, GPU'dan çok daha yavaş; AVX2 gerekir) |
 | `--json` | Olayları normal ekran çıktısı yerine JSON satırları olarak yazdırır (izleme araçları için) |
 
-`.\kotsubu-pearl.exe --help` tüm seçenekleri listeler.
+`.\kotsubu-pearl.exe --help` daha fazla seçenek listeler.
+
+`kotsubu-pearl.exe` programının çıkış kodu, bir betiğe bir madencilik çalıştırmasının nasıl bittiğini bildirir:
+
+| Çıkış kodu | Anlamı |
+|---|---|
+| 0 | Ctrl+C'ye bir kez bastınız; ya da `--seconds` süresi doldu ve havuz o ana kadar en az bir pay kabul etmişti |
+| 1 | Bir hata. Komut satırındaki seçeneklerde yapılan bazı hatalarda da program bu kodla sonlanır |
+| 2 | Komut satırındaki seçeneklerde yapılan diğer hatalar, örneğin var olmayan bir seçenek; ya da `--seconds` süresi doldu ve havuz o ana kadar hiç pay kabul etmemişti |
+| 3 | GPU, `--max-temp` sınırına ulaştı veya GPU'nun güç sınırı `--power-limit` ile verilen değerden farklıydı |
+| 4 | Madencilik, `--watchdog-seconds` süresi boyunca ilerlemedi |
+| 130 | Ctrl+C'ye ikinci kez bastınız |
 
 `stratum+ssl://` kullanıldığında havuzun sertifikası, genel (public) sertifika yetkililerine ve ana bilgisayar adına göre
 denetlenir. Bu denetimi atlamak için bir seçenek yoktur: kendinden imzalı sertifika kullanan bir havuz reddedilir.
@@ -161,17 +172,21 @@ madenci, düzenli aralıklarla kısa bir zaman dilimi için aynı havuzda ikinci
 ardından sizin oturumunuza döner; bu sırada bağlantınız açık kalır. Her dilim ekranda ve olay günlüğünde
 (`fee_slice`) gösterilir.
 İlk dilim, başlangıçtan yaklaşık 30 dakika sonra gelir.
+Sayım, program her başlatıldığında sıfırdan başlar. İlk dilimden önce biten bir çalıştırmada hiç dilim olmaz. İlk dilimden kısa süre sonra biten bir çalıştırmada, geliştirici için yapılan madencilik o çalıştırmanın süresinin en fazla yaklaşık %2'si kadar olur.
+Bilgisayarın uyku modunda olduğu süre sayılmaz.
 Oran bu derlemede sabittir; onu değiştirmek veya kapatmak için bir seçenek yoktur. `.\kotsubu-pearl.exe --fee-info` bu derlemenin ücretini yazdırır.
+Geliştiricinin adresi ekranda gösterilmez. Olay günlüğünde, sizin adresinizle aynı biçimde maskelenir.
 
 ## Madencinin bilgisayarınıza yazdıkları
 
 * `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — GPU kernel kitaplığı. İlk başlatmada `kotsubu-pearl.exe` içinden yazılır; dosya eksikse
   veya programın içindeki kopyadan farklıysa yeniden yazılır.
+  Kitaplığı değişmiş yeni bir program sürümü, başka bir adla yeni bir dosya yazar ve eski dosya yerinde kalır. Eski dosyaları, madenci çalışmıyorken silebilirsiniz.
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — `--tune` sonucu.
 * `logs\kotsubu-pearl-<time>.jsonl` (geçerli klasörde) — olay günlüğü. Cüzdan adresiniz buna yazılmaz: günlükte onun yerine
-  yalnızca her Pearl adresinin başındaki ön ek ve adresin uzunluğu bulunur, örneğin `prl1...(62 characters)`. Günlükte worker
+  yalnızca her Pearl adresinin başındaki ön ek ve adresin uzunluğu bulunur, örneğin `prl1...(63 characters)`. 8 karakterden kısa bir oturum açma adı (örneğin kısa bir havuz hesap adı) olduğu gibi yazılır. Günlükte worker
   adınız ve havuzun adresi yine de yer alır; bu yüzden bir günlüğü paylaşmadan önce okuyun.
-* `logs\accepted-pool-proof.json` — havuzun kabul ettiği son pay.
+* `accepted-pool-proof.json` (olay günlüğünün klasöründe) — havuzun kabul ettiği son pay. Madenci bu dosyayı yazarken, yanında kısa bir süre için geçici bir dosya bulunur (`accepted-pool-proof.json.<number>.tmp`).
 
 Yalnızca sizin belirttiğiniz havuza veya havuzlara bağlanır. Güncelleme denetimi yapmaz ve kullanım verisi göndermez.
 

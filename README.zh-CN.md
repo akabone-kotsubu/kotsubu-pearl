@@ -77,7 +77,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 |---|---|
 | `--pool URL` | 矿池地址：`HOST:PORT`、`stratum+tcp://HOST:PORT` 或 `stratum+ssl://HOST:PORT`（TLS）。为每个备用矿池再写一次本选项 |
 | `--wallet`, `--worker` | 登录矿池时使用的信息 |
-| `--password TEXT` | 矿池密码（矿池要求时填写，默认 `x`） |
+| `--password TEXT` | 矿池密码（矿池要求时填写）。不加这个选项时，如果设置了环境变量 `POOL_PASSWORD`，程序就使用它的值；没有设置则使用 `x` |
 | `--seconds N` | 运行 N 秒后停止（默认：不限时） |
 | `--device N` | 显卡编号（默认 0） |
 | `--list-devices` | 列出显卡及其用于 `--device` 的编号，然后退出 |
@@ -92,7 +92,18 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `--cpu` | 用处理器而不是显卡挖矿（实验性功能，比显卡慢得多；需要 AVX2） |
 | `--json` | 不使用普通的显示方式，而是把事件按每行一条 JSON 输出（供监控工具使用） |
 
-`.\kotsubu-pearl.exe --help` 会列出全部选项。
+`.\kotsubu-pearl.exe --help` 会列出更多选项。
+
+脚本可以根据 `kotsubu-pearl.exe` 的退出码判断一次挖矿运行是怎样结束的：
+
+| 退出码 | 含义 |
+|---|---|
+| 0 | 你按了一次 Ctrl+C；或者 `--seconds` 的时间已到，并且矿池在此之前至少接受了一个份额 |
+| 1 | 出错。命令行选项中的某些错误也会使程序以此代码结束 |
+| 2 | 命令行选项中的其余错误，例如不存在的选项；或者 `--seconds` 的时间已到，而矿池在此之前没有接受任何份额 |
+| 3 | 显卡达到了 `--max-temp` 的上限；或者显卡的功耗上限与 `--power-limit` 指定的值不同 |
+| 4 | 在 `--watchdog-seconds` 规定的时间内，挖矿没有进展 |
+| 130 | 你第二次按了 Ctrl+C |
 
 使用 `stratum+ssl://` 时，程序会对照公共证书颁发机构和主机名来校验矿池的证书。
 没有跳过这项校验的选项：使用自签名证书的矿池会被拒绝。
@@ -145,15 +156,18 @@ https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 （矿工名 `devfee`）挖矿一小段时间，然后切回你自己的登录身份；在此期间，你自己的连接不会断开。每一次切换都会
 显示在屏幕上，并记录在事件日志中（`fee_slice`）。
 第一次切换大约在启动后 30 分钟。
+每次启动程序，计时都从零重新开始。在第一次切换之前就结束的运行，一次切换也没有。在第一次切换之后不久就结束的运行，为开发者挖矿的时间最多约占这次运行时间的 2%。
+电脑睡眠的时间不计入。
 费率在本版本中是固定的，没有更改或关闭它的选项。运行 `.\kotsubu-pearl.exe --fee-info` 会显示本版本的开发者费用。
+开发者的地址不会显示在屏幕上。在事件日志中，它会以与你自己的地址相同的方式被遮盖。
 
 ## 程序会在你的电脑上写入什么
 
-* `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — 显卡计算内核（kernel）库。首次启动时由 `kotsubu-pearl.exe` 写出；此后只要该文件缺失，或者与程序内的那一份不同，就会再次写出。
+* `%TEMP%\kotsubu-pearl\pearlkernels-*.dll` — 显卡计算内核（kernel）库。首次启动时由 `kotsubu-pearl.exe` 写出；此后只要该文件缺失，或者与程序内的那一份不同，就会再次写出。如果新版本程序中的库有变化，程序会用另一个文件名写出新文件，旧文件仍然保留。旧文件可以在程序没有运行时删除。
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — `--tune` 的结果。
 * 当前文件夹下的 `logs\kotsubu-pearl-<time>.jsonl` — 事件日志。你的钱包地址不会写入其中：在它的位置上，日志只记录每个 Pearl 地址开头都有的前缀，以及地址的长度，
-  例如 `prl1...(62 characters)`。日志中仍然有你的矿工名和矿池地址，所以把日志发给别人之前，请先看一遍。
-* `logs\accepted-pool-proof.json` — 矿池最近一次接受的份额。
+  例如 `prl1...(63 characters)`。少于 8 个字符的登录名（例如较短的矿池账户名）会原样写入。日志中仍然有你的矿工名和矿池地址，所以把日志发给别人之前，请先看一遍。
+* 与事件日志在同一文件夹中的 `accepted-pool-proof.json` — 矿池最近一次接受的份额。程序写这个文件时，旁边会短暂出现一个临时文件（`accepted-pool-proof.json.<number>.tmp`）。
 
 程序只连接你指定的一个或多个矿池。它不检查更新，也不发送使用数据。
 

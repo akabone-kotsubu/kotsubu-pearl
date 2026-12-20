@@ -13,7 +13,6 @@ body:
 
         Questions about payouts, balances or accounts at a pool, about wallets, or about the Pearl network
         itself cannot be answered here. Please ask the pool or the Pearl project.
-        Please write in English or Japanese.
   - type: textarea
     id: question
     attributes:

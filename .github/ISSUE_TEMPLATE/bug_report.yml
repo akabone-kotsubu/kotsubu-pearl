@@ -13,7 +13,6 @@ body:
         command line show it in full.
 
         How to find each item below: [SUPPORT.md](https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md).
-        Please write in English or Japanese.
   - type: input
     id: version
     attributes:

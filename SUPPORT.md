@@ -6,8 +6,6 @@ NVIDIA or any mining pool. Replies can take a while, and not every problem can b
 Reports and questions go to the Issues page of this project:
 https://github.com/akabone-kotsubu/kotsubu-pearl/issues
 
-Please write in English or Japanese.
-
 ## Before you report
 
 1. **Check the file.** In PowerShell, `Get-FileHash .\kotsubu-pearl.exe` must print the SHA-256 in `SHA256SUMS.txt` and

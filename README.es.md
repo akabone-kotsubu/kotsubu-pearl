@@ -173,7 +173,7 @@ minero abre a intervalos regulares, durante un breve periodo, una segunda sesió
 se muestra en pantalla y en el registro de eventos (`fee_slice`).
 El primer periodo llega unos 30 minutos después del inicio.
 La cuenta empieza de nuevo desde cero cada vez que se inicia el programa. Una ejecución que termina antes del primer periodo no tiene ningún periodo. Una ejecución que termina poco después del primer periodo ha minado para el desarrollador hasta aproximadamente un 2 % del tiempo de esa ejecución.
-El tiempo durante el cual el PC está suspendido no se cuenta.
+El tiempo durante el cual el minero no mina no se cuenta; por ejemplo, el tiempo en que el PC está suspendido, o el tiempo de una pausa provocada por la opción `--resume-temp` o `--background`. Si una de estas dos opciones pone en pausa al minero mientras está minando para el desarrollador, el minado para el desarrollador termina en ese momento, y el resto de los 36 segundos no se recupera más tarde.
 El porcentaje es fijo en esta versión: no hay ninguna opción para cambiarlo ni para desactivarlo. `.\kotsubu-pearl.exe --fee-info` muestra la comisión de esta versión.
 La dirección del desarrollador no se muestra en pantalla. En el registro de eventos se sustituye por la misma máscara que se aplica a la dirección de usted.
 
@@ -195,13 +195,15 @@ Solo se conecta al pool o a los pools que usted indique. No tiene comprobación 
 
 Qué se ha comprobado y qué no:
 
-* Comprobado: la autocomprobación y la minería en dos pools, en una tarjeta de la serie RTX 50: en el primer pool
-  por TCP sin cifrar y por TLS (ejecución más larga: 2 horas), en el segundo por TCP sin cifrar durante 15 minutos.
+* Comprobado: la autocomprobación y la minería en tres pools, en una tarjeta de la serie RTX 50: en el primer pool
+  por TCP sin cifrar y por TLS (ejecución más larga: 2 horas), en el segundo y en el tercero por TCP sin cifrar durante 15 minutos en cada uno.
 * Comprobado solo con un pool de prueba dentro del programa, no en un pool real: la reconexión tras una pérdida
   de conexión.
-* Esta misma versión se ha ejecutado en el primer pool durante 35 minutos por TLS. En esos 35 minutos, esta
-  versión cambió una vez a la sesión de la comisión y volvió. Se aceptaron todos los shares, en la sesión del
-  usuario y en la sesión de la comisión. Las demás ejecuciones se hicieron con varias versiones anteriores.
+* Esta misma versión se ha ejecutado en el primer pool durante 91 minutos por TLS. En esos 91 minutos, esta
+  versión hizo dos veces el cambio de ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron
+  todos los shares menos uno: el pool ya había pasado al siguiente trabajo cuando llegó ese share (`SHARE STALE`).
+  En la sesión de la comisión se encontró un share, y fue aceptado. Las demás ejecuciones se hicieron con varias
+  versiones anteriores.
 * Aún sin comprobar: ejecuciones de más de 2 horas, otros pools, otras GPU, más de una GPU,
   un equipo en el que nunca se hayan instalado ni el CUDA Toolkit ni Visual Studio.
 

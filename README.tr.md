@@ -173,7 +173,7 @@ ardından sizin oturumunuza döner; bu sırada bağlantınız açık kalır. Her
 (`fee_slice`) gösterilir.
 İlk dilim, başlangıçtan yaklaşık 30 dakika sonra gelir.
 Sayım, program her başlatıldığında sıfırdan başlar. İlk dilimden önce biten bir çalıştırmada hiç dilim olmaz. İlk dilimden kısa süre sonra biten bir çalıştırmada, geliştirici için yapılan madencilik o çalıştırmanın süresinin en fazla yaklaşık %2'si kadar olur.
-Bilgisayarın uyku modunda olduğu süre sayılmaz.
+Madencinin madencilik yapmadığı süre sayılmaz: örneğin bilgisayarın uyku modunda olduğu süre veya `--resume-temp` ya da `--background` seçeneğinin yol açtığı bir duraklamanın süresi. Bu iki seçenekten biri, madenci geliştirici için madencilik yaparken madenciyi duraklatırsa, geliştirici için yapılan madencilik o anda biter ve 36 saniyenin kalan kısmı sonradan telafi edilmez.
 Oran bu derlemede sabittir; onu değiştirmek veya kapatmak için bir seçenek yoktur. `.\kotsubu-pearl.exe --fee-info` bu derlemenin ücretini yazdırır.
 Geliştiricinin adresi ekranda gösterilmez. Olay günlüğünde, sizin adresinizle aynı biçimde maskelenir.
 
@@ -194,12 +194,13 @@ Yalnızca sizin belirttiğiniz havuza veya havuzlara bağlanır. Güncelleme den
 
 Neler denetlendi, neler denetlenmedi:
 
-* Denetlendi: kendi kendine test ve iki havuzda havuz madenciliği, tek bir RTX 50 serisi kartta: ilk havuzda düz
-  TCP ve TLS üzerinden (en uzun çalıştırma: 2 saat), ikinci havuzda düz TCP üzerinden 15 dakika.
+* Denetlendi: kendi kendine test ve üç havuzda havuz madenciliği, tek bir RTX 50 serisi kartta: ilk havuzda düz
+  TCP ve TLS üzerinden (en uzun çalıştırma: 2 saat), ikinci ve üçüncü havuzda düz TCP üzerinden her birinde 15 dakika.
 * Gerçek bir havuzda değil, yalnızca programın içindeki bir test havuzuyla denetlendi: bağlantı koptuktan
   sonra yeniden bağlanma.
-* Bu derlemenin kendisi ilk havuzda TLS üzerinden 35 dakika çalıştı. Bu 35 dakika içinde bu derleme bir kez ücret
-  oturumuna geçip geri döndü. Hem kullanıcının oturumunda hem de ücret oturumunda her pay kabul edildi.
+* Bu derlemenin kendisi ilk havuzda TLS üzerinden 91 dakika çalıştı. Bu 91 dakika içinde bu derleme iki kez ücret
+  oturumuna geçip geri döndü. Kullanıcının oturumunda biri dışında her pay kabul edildi: o pay ulaştığında havuz
+  bir sonraki işe geçmişti (`SHARE STALE`). Ücret oturumunda bir pay bulundu ve bu pay kabul edildi.
   Diğer çalıştırmalar daha önceki birkaç derlemeyle yapıldı.
 * Henüz denetlenmedi: 2 saatten uzun çalıştırmalar, başka havuzlar, başka GPU'lar, birden fazla GPU,
   CUDA Toolkit'in de Visual Studio'nun da hiçbir zaman kurulmadığı bir bilgisayar.

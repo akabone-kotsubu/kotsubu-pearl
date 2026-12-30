@@ -166,7 +166,7 @@ phiên đăng nhập của bạn; trong lúc đó kết nối của bạn vẫn 
 trong nhật ký sự kiện (`fee_slice`).
 Lần chuyển đầu tiên diễn ra khoảng 30 phút sau khi khởi động.
 Việc tính thời gian bắt đầu lại từ 0 mỗi lần phần mềm khởi động. Một lần chạy kết thúc trước lần chuyển đầu tiên thì không có lần chuyển nào. Một lần chạy kết thúc không lâu sau lần chuyển đầu tiên thì đã đào cho nhà phát triển tối đa khoảng 2 % thời gian của lần chạy đó.
-Thời gian máy tính ở chế độ ngủ không được tính.
+Thời gian phần mềm không đào thì không được tính, ví dụ thời gian máy tính ở chế độ ngủ, hoặc thời gian tạm dừng do tùy chọn `--resume-temp` hay `--background`. Nếu một trong hai tùy chọn này làm phần mềm tạm dừng trong lúc nó đang đào cho nhà phát triển thì việc đào cho nhà phát triển kết thúc ngay lúc đó, và phần còn lại của 36 giây sẽ không được đào bù về sau.
 Tỷ lệ này là cố định trong bản này; không có tùy chọn nào để thay đổi hay tắt nó. Lệnh `.\kotsubu-pearl.exe --fee-info` in ra mức phí của bản này.
 Địa chỉ của nhà phát triển không được hiển thị trên màn hình. Trong nhật ký sự kiện, địa chỉ đó được che giống như địa chỉ của chính bạn.
 
@@ -187,13 +187,14 @@ Phần mềm chỉ kết nối tới pool hoặc các pool mà bạn chỉ đị
 
 Những gì đã kiểm tra và chưa kiểm tra:
 
-* Đã kiểm tra: phần tự kiểm tra, và việc đào ở hai pool, trên một card dòng RTX 50: ở pool thứ nhất qua TCP không
-  mã hóa và qua TLS (lần chạy dài nhất: 2 giờ), ở pool thứ hai qua TCP không mã hóa trong 15 phút.
+* Đã kiểm tra: phần tự kiểm tra, và việc đào ở ba pool, trên một card dòng RTX 50: ở pool thứ nhất qua TCP không
+  mã hóa và qua TLS (lần chạy dài nhất: 2 giờ), ở pool thứ hai và pool thứ ba qua TCP không mã hóa, 15 phút ở mỗi pool trong hai pool này.
 * Mới chỉ kiểm tra với một pool kiểm thử bên trong phần mềm, chưa kiểm tra trên pool thật: việc kết nối lại sau
   khi mất kết nối.
-* Chính bản này đã chạy ở pool thứ nhất trong 35 phút qua TLS. Trong 35 phút đó, bản này đã thực hiện một lần
-  chuyển sang phiên đăng nhập thu phí rồi quay lại. Mọi share đều được chấp nhận, cả ở phiên đăng nhập của người dùng
-  lẫn ở phiên đăng nhập thu phí. Các lần chạy còn lại được thực hiện bằng một số bản dựng trước đó.
+* Chính bản này đã chạy ở pool thứ nhất trong 91 phút qua TLS. Trong 91 phút đó, bản này đã hai lần chuyển sang
+  phiên đăng nhập thu phí, và cả hai lần đều quay lại. Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận,
+  trừ một share: khi share đó đến nơi, pool đã chuyển sang công việc tiếp theo (`SHARE STALE`). Ở phiên đăng nhập thu phí,
+  có một share được tìm thấy, và share đó đã được chấp nhận. Các lần chạy còn lại được thực hiện bằng một số bản dựng trước đó.
 * Chưa kiểm tra: chạy lâu hơn 2 giờ, các pool khác, các GPU khác, nhiều hơn một GPU,
   máy chưa từng cài CUDA Toolkit và cũng chưa từng cài Visual Studio.
 

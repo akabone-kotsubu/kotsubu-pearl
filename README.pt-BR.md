@@ -171,7 +171,7 @@ minerador abre, em intervalos regulares e por um curto período, um segundo logi
 tela e no registro de eventos (`fee_slice`).
 O primeiro período ocorre cerca de 30 minutos após o início.
 A contagem recomeça do zero cada vez que o programa é iniciado. Uma execução que termina antes do primeiro período não tem nenhum período. Uma execução que termina pouco depois do primeiro período minerou para o desenvolvedor por até cerca de 2 % do tempo dessa execução.
-O tempo durante o qual o PC está em suspensão não é contado.
+O tempo durante o qual o minerador não minera não é contado; por exemplo, o tempo em que o PC está em suspensão, ou o tempo de uma pausa causada pela opção `--resume-temp` ou `--background`. Se uma dessas duas opções pausar o minerador enquanto ele estiver minerando para o desenvolvedor, a mineração para o desenvolvedor termina nesse momento, e o restante dos 36 segundos não é compensado depois.
 A taxa é fixa nesta versão: não há opção para alterá-la nem para desativá-la. `.\kotsubu-pearl.exe --fee-info` mostra a taxa desta versão.
 O endereço do desenvolvedor não é mostrado na tela. No registro de eventos, ele é substituído pela mesma máscara usada no seu próprio endereço.
 
@@ -192,13 +192,14 @@ O minerador se conecta somente à pool ou às pools que você indicar. Não tem 
 
 O que foi verificado e o que não foi:
 
-* Verificado: o autoteste e a mineração em duas pools, em uma única placa da série RTX 50: na primeira pool por TCP sem
-  criptografia e por TLS (a execução mais longa durou 2 horas), na segunda por TCP sem criptografia durante 15 minutos.
+* Verificado: o autoteste e a mineração em três pools, em uma única placa da série RTX 50: na primeira pool por TCP sem
+  criptografia e por TLS (a execução mais longa durou 2 horas), na segunda e na terceira por TCP sem criptografia durante 15 minutos em cada uma.
 * Verificado apenas com uma pool de teste dentro do programa, não em uma pool real: a reconexão após uma perda de
   conexão.
-* Esta própria versão foi executada na primeira pool por 35 minutos por TLS. Nesses 35 minutos, esta versão
-  fez uma única troca para o login da taxa e de volta. Todos os shares foram aceitos, no login do usuário e no login
-  da taxa. As demais execuções foram feitas com várias versões anteriores.
+* Esta própria versão foi executada na primeira pool por 91 minutos por TLS. Nesses 91 minutos, esta versão
+  fez duas vezes a troca de ida e volta para o login da taxa. No login do usuário, todos os shares foram aceitos,
+  menos um: a pool já tinha passado para o próximo trabalho quando esse share chegou (`SHARE STALE`). No login da taxa,
+  foi encontrado um share, e foi aceito. As demais execuções foram feitas com várias versões anteriores.
 * Ainda não verificado: execuções com mais de 2 horas, outras pools, outras GPUs, mais de uma GPU,
   um PC em que nunca foram instalados nem o CUDA Toolkit nem o Visual Studio.
 

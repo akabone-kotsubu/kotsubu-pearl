@@ -165,7 +165,7 @@ your own login; your connection stays open meanwhile. Each slice is shown on scr
 (`fee_slice`).
 The first slice comes about 30 minutes after the start.
 The count starts again from zero each time the program starts. A run that ends before the first slice has no slice. A run that ends soon after the first slice has mined for the developer for up to about 2 % of the run's time.
-Time during which the PC sleeps is not counted.
+Time during which the miner does not mine is not counted, for example the time the PC sleeps, or the time of a pause by `--resume-temp` or `--background`. When one of these two options pauses the miner while it is mining for the developer, the mining for the developer ends at that moment, and the rest of the 36 seconds is not made up later.
 The rate is fixed in this build; there is no option to change it or to switch it off. `.\kotsubu-pearl.exe --fee-info` prints the fee of this build.
 The developer's address is not shown on screen. In the event log it is masked in the same way as your own address.
 
@@ -186,12 +186,13 @@ It connects only to the pool or pools you name. It has no update check and sends
 
 What has been checked, and what has not:
 
-* Checked: the self-test, and pool mining on two pools, on one RTX 50 series card: on the first pool over
-  plain TCP and over TLS (longest run: 2 hours), on the second over plain TCP for 15 minutes.
+* Checked: the self-test, and pool mining on three pools, on one RTX 50 series card: on the first pool over
+  plain TCP and over TLS (longest run: 2 hours), on the second and on the third over plain TCP for 15 minutes each.
 * Checked against a test pool inside the program only, not on a real pool: reconnecting after a lost connection.
-* This build itself has run on the first pool for 35 minutes over TLS. In the 35 minutes, this build made one
-  switch to the fee login and back. Every share was accepted, on the user's login and on the fee login.
-  The other runs were made with several earlier builds.
+* This build itself has run on the first pool for 91 minutes over TLS. In the 91 minutes, this build made two
+  switches to the fee login and back. On the user's login, every share was accepted except one: the pool had
+  already moved on to the next job when that share arrived (`SHARE STALE`). On the fee login, one share was
+  found, and it was accepted. The other runs were made with several earlier builds.
 * Not checked yet: runs longer than 2 hours, other pools, other GPUs, more than one GPU,
   a PC on which neither the CUDA Toolkit nor Visual Studio has ever been installed.
 

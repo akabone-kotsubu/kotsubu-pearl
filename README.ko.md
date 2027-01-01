@@ -1,4 +1,4 @@
-# kotsubu-pearl — NVIDIA GPU용 비공식 PearlHash 채굴 프로그램 (Windows)
+# kotsubu-pearl — NVIDIA GPU용 비공식 PearlHash 채굴 프로그램 (Windows 및 Linux)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | **한국어** | [Tiếng Việt](README.vi.md)
 
@@ -26,6 +26,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `THIRD_PARTY_LICENSES.txt` | 프로그램에 포함된 Rust 라이브러리의 라이선스 전문. |
 | `SHA256SUMS.txt` | 이 패키지에 들어 있는 파일들의 SHA-256. |
 
+이 표는 Windows 패키지의 내용입니다. Linux 패키지에는 표의 처음 두 파일 대신 다른 파일 세 개가 들어 있습니다. 아래의 "Linux"를 참고하세요.
+
 ## 요구 사항
 
 * Windows 10 또는 11, 64비트
@@ -37,6 +39,8 @@ RTX 50 시리즈 카드 한 장에서만 테스트했습니다. 같은 시리즈
 마지막으로 테스트한 NVIDIA 드라이버는 621.47입니다.
 
 이 버전은 RTX 50 시리즈 전용입니다. 그보다 오래된 카드(RTX 40 시리즈 및 그 이전)를 위한 코드는 들어 있지 않습니다.
+
+Linux에 대해서는 아래의 "Linux"를 참고하세요.
 
 ## 시작하기 전에
 
@@ -85,7 +89,7 @@ RTX 50 시리즈 카드 한 장에서만 테스트했습니다. 같은 시리즈
 | `--pool URL` | 풀 주소: `HOST:PORT`, `stratum+tcp://HOST:PORT` 또는 `stratum+ssl://HOST:PORT`(TLS). 예비 풀마다 이 옵션을 다시 지정 |
 | `--wallet`, `--worker` | 풀에 로그인할 때 쓰는 값 |
 | `--password TEXT` | 풀 비밀번호(풀에서 요구하는 경우). 이 옵션이 없으면, 환경 변수 `POOL_PASSWORD`가 설정되어 있을 때는 그 값을, 설정되어 있지 않을 때는 `x`를 사용 |
-| `--seconds N` | N초 뒤에 멈춤(기본값: 제한 없음) |
+| `--seconds N` | N초 동안 채굴한 뒤, 또는 처음 N초 동안 풀에서 작업을 하나도 보내오지 않았을 때 멈춤(기본값: 제한 없음) |
 | `--device N` | GPU 번호(기본값 0) |
 | `--list-devices` | GPU 목록과 `--device`에 쓸 번호를 표시하고 종료 |
 | `--max-temp C` | GPU가 이 온도가 되면 채굴을 멈추고 종료(기본값 85 °C) |
@@ -127,6 +131,77 @@ RTX 50 시리즈 카드 한 장에서만 테스트했습니다. 같은 시리즈
 프로세스마다 따로 지정하세요.
 
 GPU가 여러 개인 PC에서는 테스트해 보지 않았습니다.
+
+## Linux
+
+Linux 패키지 `kotsubu-pearl-0.1.3-linux64.tar.gz`에는 같은 채굴 프로그램이 들어 있습니다. 이 설명서의 나머지 내용은
+Linux 패키지에도 적용됩니다. 이 절에는 다른 점을 정리했습니다.
+
+**WSL2에서만 확인했습니다.** Linux용 버전은 WSL2(Windows 안의 Ubuntu 24.04, Windows용 NVIDIA 드라이버 사용)에서 빌드하고
+테스트했습니다. Linux로 직접 부팅하는 PC에서 실행해 본 적이 없고, 채굴용 OS에서 실행해 본 적도 없습니다.
+실험적인 버전으로 여겨 주세요.
+
+### Linux 패키지에 들어 있는 것
+
+| 파일 | 설명 |
+|---|---|
+| `kotsubu-pearl` | 채굴 프로그램 본체. 파일 하나로 되어 있으며, 그 옆에 다른 파일은 필요하지 않습니다. |
+| `start-example.sh` | 시작 파일 예시. 복사본을 만들어 그 복사본에 풀과 지갑을 적어 넣은 뒤, 복사본을 실행합니다. |
+| `kotsubu-pearl.service.example` | 채굴 프로그램을 서비스로 실행하기 위한 systemd 사용자 유닛 예시. |
+
+나머지 파일은 Windows 패키지와 같습니다.
+
+### Linux에서의 요구 사항
+
+* x86-64 프로세서에서 실행되는 64비트 Linux, glibc 2.34 이상(예: Ubuntu 22.04 이상)
+* 위의 "요구 사항"에 나와 있는 GPU, 그리고 Linux용 NVIDIA 드라이버(CUDA 12.8 이상을 지원하는 것).
+  CUDA Toolkit은 **필요 없습니다**.
+* root 권한은 필요 없습니다. 프로그램은 root 권한을 요구하지 않습니다.
+
+### 내려받은 파일을 확인하고 압축 풀기
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+첫 번째 명령에서는 릴리스 페이지에 표시된 SHA-256이 출력되어야 합니다. 마지막 명령에서는 모든 파일에 대해 `OK`가 출력되어야 합니다.
+https://github.com/akabone-kotsubu/kotsubu-pearl/releases 에서만 내려받으세요.
+
+### 시작
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+자체 테스트는 마지막에 `self-test passed`가 나와야 합니다. 나오지 않으면 이 PC에서는 이 버전으로 채굴하지 마세요.
+Windows에서와 마찬가지로 Ctrl+C로 프로그램을 멈춥니다.
+
+매번 명령을 입력하는 대신, `start-example.sh`를 복사해(예: `start.sh`로) 텍스트 편집기로 복사본에 같은 값들을 적어 넣고
+`sh start.sh`로 실행해도 됩니다. 프로그램을 서비스로 실행하려면 `kotsubu-pearl.service.example`의
+맨 앞에 있는 줄들을 참고하세요.
+
+### 그 밖에 다른 점
+
+* 이 설명서에 `kotsubu-pearl.exe`라고 적힌 파일은 Linux에서는 `kotsubu-pearl`입니다. `./kotsubu-pearl`로 실행하세요.
+* GPU 커널 라이브러리는 메모리에서 불러옵니다. 프로그램은 임시 폴더에 라이브러리 파일을 기록하지 않습니다.
+* `--tune`의 결과는 `~/.cache/kotsubu-pearl/tune.json`에 저장됩니다. `XDG_CACHE_HOME`이 설정되어 있으면 대신
+  `$XDG_CACHE_HOME/kotsubu-pearl/tune.json`에 저장됩니다.
+* 이벤트 로그는 현재 폴더의 `logs/kotsubu-pearl-<time>.jsonl`입니다.
+* 백신 프로그램에 관한 안내와 Windows 경고에 관한 안내는 적용되지 않습니다.
+* `--background`는 WSL(Windows 안의 Linux)에서는 사용할 수 없습니다. WSL에서는 NVIDIA 드라이버가 채굴 프로그램 자신의 작업과
+  다른 프로그램의 작업을 구별하지 않으므로, 이 옵션을 쓴다면 채굴 프로그램이 자신의 작업 때문에 되풀이해서 일시 중지될 것입니다.
+  WSL에서 `--background`를 지정하면 채굴 프로그램은 시작을 거부합니다. Windows PC에서 `--background`를 쓰려면 Windows 패키지를 사용하세요.
+* Linux로 직접 부팅하는 PC에서는 이 버전을 `--background` 옵션과 함께 실행해 본 적이 없습니다.
+* Linux용 버전에는 `--priority PATH`라는 옵션이 하나 더 있습니다. 이 옵션을 쓰면, 지정한 프로그램이 GPU로 계산하는 동안
+  채굴 프로그램이 일시 중지됩니다. WSL에서는 이 옵션이 동작하지 않습니다. WSL에서는 NVIDIA 드라이버가 어느 프로그램이 GPU로
+  계산하는지 알려 주지 않으므로, 채굴 프로그램은 지정한 프로그램을 위해 일시 중지되지 않거나, 잠깐 일시 중지되었다가 그 프로그램이
+  아직 계산하고 있는데도 채굴을 재개합니다. WSL에서 `--priority`를 지정해 시작하면, 채굴 프로그램은 WSL에서는 `--priority`가
+  동작하지 않는다는 안내 메시지를 출력합니다. Linux로 직접 부팅하는 PC에서는 이 버전을 `--priority` 옵션과 함께 실행해 본 적이 없습니다.
+* 문제를 제보할 때는 Windows 버전 대신 사용 중인 Linux 배포판과 그 버전을 알려 주세요.
 
 ## 셰어 줄의 의미
 
@@ -191,10 +266,13 @@ https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 * 확인함: 자체 테스트, 그리고 풀 세 곳에서 한 채굴(RTX 50 시리즈 카드 한 장). 첫 번째 풀에서는 암호화되지 않은 TCP 연결과
   TLS 연결 모두(가장 긴 실행은 2시간), 두 번째 풀과 세 번째 풀에서는 암호화되지 않은 TCP 연결로 각각 15분.
 * 프로그램에 내장된 테스트용 풀에서만 확인하고 실제 풀에서는 확인하지 못함: 연결이 끊어진 뒤 다시 연결하는 동작.
-* 이 버전 자체는 첫 번째 풀에서 TLS로 91분 동안 실행했습니다. 그 91분 동안 이 버전은 수수료용 로그인으로 넘어갔다가
-  돌아오는 전환을 두 번 했습니다. 사용자의 로그인에서는 셰어 하나를 빼고 모든 셰어가 받아들여졌습니다. 그 셰어가 도착했을 때는
-  풀이 이미 다음 작업으로 넘어가 있었습니다(`SHARE STALE`). 수수료용 로그인에서는 셰어가 하나 발견되었고, 그 셰어는 받아들여졌습니다.
-  그 밖의 실행은 이전의 여러 버전으로 한 것입니다.
+* Windows용 버전 자체는 첫 번째 풀에서 TLS로 35분 동안 실행했습니다. 그 35분 동안 이 버전은 수수료용 로그인으로 넘어갔다가
+  돌아오는 전환을 한 번 했습니다. 사용자의 로그인에서는 모든 셰어가 받아들여졌습니다. 수수료용 로그인에서는 셰어가 두 개
+  발견되었고, 그 셰어들은 받아들여졌습니다. 그 밖의 실행은 이전의 여러 버전으로 한 것입니다.
+* Linux용 버전: WSL2에서만 확인함(자체 테스트, 프로그램에 내장된 테스트용 풀, 그리고 첫 번째 풀에서 TLS로 35분 동안 한 실행).
+  그 35분 동안 이 버전은 수수료용 로그인으로 넘어갔다가 돌아오는 전환을 한 번 했습니다. 사용자의 로그인에서는 모든 셰어가
+  받아들여졌습니다. 수수료용 로그인에 머문 36초 동안에는 셰어가 하나도 발견되지 않았습니다. Linux로 직접 부팅하는 PC에서는
+  실행해 본 적이 없습니다.
 * 아직 확인하지 못함: 2시간을 넘는 연속 실행, 다른 풀, 다른 GPU, GPU가 여러 개인 경우,
   CUDA Toolkit도 Visual Studio도 한 번도 설치된 적이 없는 PC.
 

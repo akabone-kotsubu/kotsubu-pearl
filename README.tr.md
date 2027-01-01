@@ -1,4 +1,4 @@
-# kotsubu-pearl — NVIDIA GPU'ları için resmî olmayan bir PearlHash madencisi (Windows)
+# kotsubu-pearl — NVIDIA GPU'ları için resmî olmayan bir PearlHash madencisi (Windows ve Linux)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | **Türkçe** | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
 
@@ -27,6 +27,8 @@ Sorular ve hata bildirimleri için lütfen bu projenin GitHub'daki Issues sayfas
 | `THIRD_PARTY_LICENSES.txt` | Programa dahil edilen Rust kitaplıklarının lisans metinleri. |
 | `SHA256SUMS.txt` | Bu paketteki dosyaların SHA-256 değerleri. |
 
+Tablo Windows paketini gösterir. Linux paketinde, tablodaki ilk iki dosyanın yerine başka üç dosya vardır: aşağıdaki "Linux" bölümüne bakın.
+
 ## Gereksinimler
 
 * Windows 10 veya 11, 64 bit
@@ -38,6 +40,8 @@ denenmemiştir.
 Son deneme NVIDIA sürücüsü 621.47 ile yapılmıştır.
 
 Bu derleme yalnızca RTX 50 serisi içindir. Daha eski kartlar (RTX 40 serisi ve öncesi) için kod içermez.
+
+Linux için aşağıdaki "Linux" bölümüne bakın.
 
 ## Başlamadan önce
 
@@ -87,7 +91,7 @@ Bu derleme yalnızca RTX 50 serisi içindir. Daha eski kartlar (RTX 40 serisi ve
 | `--pool URL` | Havuz adresi: `HOST:PORT`, `stratum+tcp://HOST:PORT` veya `stratum+ssl://HOST:PORT` (TLS). Her yedek havuz için seçeneği yeniden verin |
 | `--wallet`, `--worker` | Oturum açılırken havuzun istediği değerler |
 | `--password TEXT` | Havuz parolası, havuzunuz isterse. Bu seçenek verilmezse madenci, `POOL_PASSWORD` ortam değişkeni ayarlıysa onun değerini, ayarlı değilse `x` değerini kullanır |
-| `--seconds N` | N saniye sonra durur (varsayılan: sınırsız) |
+| `--seconds N` | N saniye madencilik yaptıktan sonra ya da havuz ilk N saniye içinde hiç iş göndermediğinde durur (varsayılan: sınırsız) |
 | `--device N` | GPU numarası (varsayılan 0) |
 | `--list-devices` | GPU'ları `--device` için numaralarıyla listeler ve sonlanır |
 | `--max-temp C` | Bu GPU sıcaklığında madenciliği durdurur ve sonlanır (varsayılan 85 °C) |
@@ -131,6 +135,79 @@ dosyanın bir kopyasını oluşturun ve seçeneği her kopyanın `EXTRA` satır�
 her işleme kendi `--worker` adını verin. Her birine kendi `--log` dosyasını da verin.
 
 Bu, birden fazla GPU'su olan bir bilgisayarda denenmemiştir.
+
+## Linux
+
+Linux paketi `kotsubu-pearl-0.1.3-linux64.tar.gz`, aynı madenciyi içerir. Bu açıklamanın geri kalanı onun için de
+geçerlidir. Bu bölümde farklı olanlar sıralanır.
+
+**Yalnızca WSL2 altında denetlendi.** Linux derlemesi WSL2 altında (Windows içinde Ubuntu 24.04, Windows NVIDIA
+sürücüsüyle) derlenmiş ve denenmiştir. Doğrudan Linux ile açılan bir bilgisayarda çalıştırılmamıştır, bir madencilik
+işletim sisteminde de çalıştırılmamıştır. Lütfen bunu deneysel olarak değerlendirin.
+
+### Linux paketinde neler var
+
+| Dosya | Ne olduğu |
+|---|---|
+| `kotsubu-pearl` | Madenci. Tek bir dosyadır: yanında başka hiçbir dosyaya ihtiyaç duymaz. |
+| `start-example.sh` | Örnek bir başlatma dosyası. Kopyalayın, kopyaya havuzunuzu ve cüzdanınızı yazın ve kopyayı çalıştırın. |
+| `kotsubu-pearl.service.example` | Madenciyi hizmet olarak çalıştırmak için örnek bir systemd kullanıcı birimi. |
+
+Diğer dosyalar Windows paketindekilerle aynıdır.
+
+### Linux'ta gereksinimler
+
+* x86-64 işlemcide çalışan, glibc 2.34 veya daha yenisini içeren 64 bit Linux (örneğin Ubuntu 22.04 veya sonrası)
+* Yukarıdaki "Gereksinimler" bölümünde belirtilen bir GPU ve Linux için NVIDIA sürücüsü (CUDA 12.8 veya daha yenisini destekleyen bir sürücü).
+  CUDA Toolkit **gerekmez**.
+* Root yetkisi gerekmez. Madenci bu yetkiyi istemez.
+
+### İndirdiğiniz dosyayı doğrulayın ve paketi açın
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+İlk komut, sürüm sayfasında gösterilen SHA-256 değerini yazdırmalıdır. Son komut her dosya için `OK` yazdırmalıdır.
+Yalnızca şuradan indirin: https://github.com/akabone-kotsubu/kotsubu-pearl/releases.
+
+### Başlatma
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+Kendi kendine test `self-test passed` ile bitmelidir. Böyle bitmezse bu bilgisayarda bu derlemeyle madencilik yapmayın.
+Madenciyi, Windows'ta olduğu gibi Ctrl+C ile durdurun.
+
+Komutu her seferinde yazmak yerine `start-example.sh` dosyasını kopyalayabilir (örneğin `start.sh` olarak), aynı
+değerleri bir metin düzenleyiciyle kopyaya yazabilir ve kopyayı `sh start.sh` ile çalıştırabilirsiniz. Madenciyi hizmet
+olarak çalıştırmak için `kotsubu-pearl.service.example` dosyasının ilk satırlarına bakın.
+
+### Başka neler farklı
+
+* Bu açıklamada `kotsubu-pearl.exe` yazan yerlerde Linux'taki dosyanın adı `kotsubu-pearl` olur. Onu `./kotsubu-pearl` olarak başlatın.
+* GPU kernel kitaplığı bellekten yüklenir: madenci geçici bir klasöre hiçbir kitaplık dosyası yazmaz.
+* `--tune` sonucu `~/.cache/kotsubu-pearl/tune.json` dosyasına yazılır. `XDG_CACHE_HOME` ayarlıysa bunun yerine
+  `$XDG_CACHE_HOME/kotsubu-pearl/tune.json` dosyasına yazılır.
+* Olay günlüğü, geçerli klasördeki `logs/kotsubu-pearl-<time>.jsonl` dosyasıdır.
+* Antivirüs yazılımlarına ve Windows uyarısına ilişkin notlar geçerli değildir.
+* `--background` seçeneği WSL (Windows içinde Linux) altında kullanılamaz. Orada NVIDIA sürücüsü, madencinin kendi
+  işini başka bir programın işinden ayırt etmez; bu nedenle madenci bu seçenekle çalışsaydı kendi işi yüzünden tekrar
+  tekrar duraklardı. Madenci, WSL altında `--background` ile başlamayı reddeder. Bir Windows bilgisayarında
+  `--background` istiyorsanız Windows paketini kullanın.
+* Doğrudan Linux ile açılan bir bilgisayarda bu derleme `--background` ile çalıştırılmamıştır.
+* Linux derlemesinde bir seçenek daha vardır, `--priority PATH`: adı verilen program GPU'da hesaplama yaparken
+  madenci duraklar. WSL altında bu seçenek çalışmaz: oradaki NVIDIA sürücüsü, GPU'da hangi programın hesaplama
+  yaptığını bildirmez; bu yüzden madenci adı verilen program için duraklamaz ya da bir anlığına duraklar ve o program
+  hâlâ hesaplama yaparken madenciliğe devam eder. Madenci, WSL altında `--priority` ile başlatıldığında `--priority`
+  seçeneğinin orada çalışmadığını bildiren bir not yazdırır. Doğrudan Linux ile açılan bir bilgisayarda bu derleme
+  `--priority` ile çalıştırılmamıştır.
+* Bir sorun bildiriminde, Windows sürümü yerine Linux dağıtımınızı ve dağıtımın sürümünü belirtin.
 
 ## Pay satırları ne anlama gelir
 
@@ -198,10 +275,13 @@ Neler denetlendi, neler denetlenmedi:
   TCP ve TLS üzerinden (en uzun çalıştırma: 2 saat), ikinci ve üçüncü havuzda düz TCP üzerinden her birinde 15 dakika.
 * Gerçek bir havuzda değil, yalnızca programın içindeki bir test havuzuyla denetlendi: bağlantı koptuktan
   sonra yeniden bağlanma.
-* Bu derlemenin kendisi ilk havuzda TLS üzerinden 91 dakika çalıştı. Bu 91 dakika içinde bu derleme iki kez ücret
-  oturumuna geçip geri döndü. Kullanıcının oturumunda biri dışında her pay kabul edildi: o pay ulaştığında havuz
-  bir sonraki işe geçmişti (`SHARE STALE`). Ücret oturumunda bir pay bulundu ve bu pay kabul edildi.
-  Diğer çalıştırmalar daha önceki birkaç derlemeyle yapıldı.
+* Windows derlemesinin kendisi ilk havuzda TLS üzerinden 35 dakika çalıştı. Bu 35 dakika içinde bu derleme bir kez
+  ücret oturumuna geçip geri döndü. Kullanıcının oturumunda her pay kabul edildi. Ücret oturumunda iki pay bulundu
+  ve bu paylar kabul edildi. Diğer çalıştırmalar daha önceki birkaç derlemeyle yapıldı.
+* Linux derlemesi: yalnızca WSL2 altında denetlendi (kendi kendine test, programın içindeki bir test havuzu ve ilk
+  havuzda TLS üzerinden 35 dakikalık bir çalıştırma). Bu 35 dakika içinde bu derleme bir kez ücret oturumuna geçip
+  geri döndü. Kullanıcının oturumunda her pay kabul edildi. Ücret oturumundaki 36 saniye boyunca hiç pay bulunmadı.
+  Bu derleme, doğrudan Linux ile açılan bir bilgisayarda çalıştırılmadı.
 * Henüz denetlenmedi: 2 saatten uzun çalıştırmalar, başka havuzlar, başka GPU'lar, birden fazla GPU,
   CUDA Toolkit'in de Visual Studio'nun da hiçbir zaman kurulmadığı bir bilgisayar.
 

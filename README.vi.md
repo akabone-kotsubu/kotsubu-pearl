@@ -1,4 +1,4 @@
-# kotsubu-pearl — phần mềm đào PearlHash không chính thức cho GPU NVIDIA (Windows)
+# kotsubu-pearl — phần mềm đào PearlHash không chính thức cho GPU NVIDIA (Windows và Linux)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | [한국어](README.ko.md) | **Tiếng Việt**
 
@@ -26,6 +26,8 @@ Mọi share đều được kiểm tra bằng trình xác minh chính thức c�
 | `THIRD_PARTY_LICENSES.txt` | Nội dung giấy phép của các thư viện Rust được liên kết vào phần mềm. |
 | `SHA256SUMS.txt` | SHA-256 của các tệp trong gói này. |
 
+Bảng này cho thấy gói Windows. Gói Linux có ba tệp khác thay cho hai tệp đầu tiên trong bảng: xem "Linux" bên dưới.
+
 ## Yêu cầu
 
 * Windows 10 hoặc 11, 64-bit
@@ -36,6 +38,8 @@ Mới chỉ thử trên một card dòng RTX 50. Các card khác cùng dòng d�
 Lần thử gần nhất dùng driver NVIDIA 621.47.
 
 Bản này chỉ dành cho dòng RTX 50. Bản này không chứa mã cho các card đời cũ hơn (dòng RTX 40 trở về trước).
+
+Với Linux, xem "Linux" bên dưới.
 
 ## Trước khi bắt đầu
 
@@ -83,7 +87,7 @@ Bản này chỉ dành cho dòng RTX 50. Bản này không chứa mã cho các c
 | `--pool URL` | Địa chỉ pool: `HOST:PORT`, `stratum+tcp://HOST:PORT` hoặc `stratum+ssl://HOST:PORT` (TLS). Ghi thêm tùy chọn này một lần nữa cho mỗi pool dự phòng |
 | `--wallet`, `--worker` | Thông tin pool yêu cầu khi đăng nhập |
 | `--password TEXT` | Mật khẩu của pool, nếu pool yêu cầu. Khi không có tùy chọn này, phần mềm dùng biến môi trường `POOL_PASSWORD` nếu biến đó đã được đặt, và dùng `x` nếu chưa được đặt |
-| `--seconds N` | Dừng sau N giây (mặc định: không giới hạn) |
+| `--seconds N` | Dừng sau N giây đào, hoặc khi pool không gửi công việc nào trong N giây đầu tiên (mặc định: không giới hạn) |
 | `--device N` | Số thứ tự GPU (mặc định 0) |
 | `--list-devices` | Liệt kê các GPU kèm số thứ tự dùng cho `--device`, rồi thoát |
 | `--max-temp C` | Dừng đào và thoát khi GPU đạt nhiệt độ này (mặc định 85 °C) |
@@ -125,6 +129,77 @@ Một tiến trình `kotsubu-pearl.exe` đào trên một GPU. Trên máy có nh
 Hãy đặt cho mỗi tiến trình một tên `--worker` riêng, để pool hiển thị chúng riêng biệt. Cũng hãy đặt cho mỗi tiến trình một tệp `--log` riêng.
 
 Việc này chưa được thử trên máy có nhiều hơn một GPU.
+
+## Linux
+
+Gói Linux, `kotsubu-pearl-0.1.3-linux64.tar.gz`, chứa cùng một phần mềm đào. Phần còn lại của tệp README này
+cũng áp dụng cho gói đó. Mục này liệt kê những điểm khác biệt.
+
+**Mới chỉ kiểm tra trên WSL2.** Bản Linux đã được dựng và thử trên WSL2 (Ubuntu 24.04 bên trong Windows,
+với driver NVIDIA của Windows). Chưa có ai chạy bản này trên máy tính khởi động trực tiếp vào Linux, và cũng chưa
+có ai chạy bản này trên hệ điều hành dành cho việc đào. Xin hãy coi bản này là bản thử nghiệm.
+
+### Trong gói Linux có gì
+
+| Tệp | Nội dung |
+|---|---|
+| `kotsubu-pearl` | Phần mềm đào. Đây là một tệp duy nhất: nó không cần tệp nào khác đặt bên cạnh. |
+| `start-example.sh` | Tệp khởi động mẫu. Hãy sao chép tệp này, điền pool và ví của bạn vào bản sao, rồi chạy bản sao. |
+| `kotsubu-pearl.service.example` | Một unit người dùng mẫu của systemd, dùng để chạy phần mềm đào dưới dạng dịch vụ. |
+
+Các tệp còn lại giống như trong gói Windows.
+
+### Yêu cầu trên Linux
+
+* Linux 64-bit trên CPU x86-64, có glibc 2.34 trở lên (ví dụ Ubuntu 22.04 hoặc mới hơn)
+* GPU như đã liệt kê trong "Yêu cầu" ở trên, kèm driver NVIDIA cho Linux (bản có hỗ trợ CUDA 12.8 trở lên).
+  **Không** cần cài CUDA Toolkit.
+* Không cần quyền root. Phần mềm đào không yêu cầu quyền này.
+
+### Kiểm tra tệp tải về và giải nén
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+Lệnh đầu tiên phải in ra đúng SHA-256 hiển thị trên trang phát hành. Lệnh cuối cùng phải in ra `OK` cho mọi tệp.
+Chỉ tải từ https://github.com/akabone-kotsubu/kotsubu-pearl/releases.
+
+### Khởi động
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+Phần tự kiểm tra phải kết thúc bằng `self-test passed`. Nếu không, đừng đào bằng bản này trên máy này.
+Dừng phần mềm đào bằng Ctrl+C, giống như trên Windows.
+
+Thay vì gõ lệnh mỗi lần, bạn có thể sao chép `start-example.sh` (ví dụ thành `start.sh`), dùng một trình soạn thảo
+văn bản để điền các giá trị giống như trên vào bản sao, rồi chạy bản sao bằng `sh start.sh`. Để chạy phần mềm đào
+dưới dạng dịch vụ, hãy xem những dòng đầu tiên của `kotsubu-pearl.service.example`.
+
+### Những điểm khác biệt còn lại
+
+* Ở những chỗ tệp README này ghi `kotsubu-pearl.exe`, tệp trên Linux là `kotsubu-pearl`. Hãy chạy nó bằng `./kotsubu-pearl`.
+* Thư viện kernel cho GPU được nạp từ bộ nhớ: phần mềm đào không ghi tệp thư viện nào ra thư mục tạm.
+* Kết quả của `--tune` được ghi vào `~/.cache/kotsubu-pearl/tune.json`. Nếu `XDG_CACHE_HOME` đã được đặt, thay vào đó
+  kết quả được ghi vào `$XDG_CACHE_HOME/kotsubu-pearl/tune.json`.
+* Nhật ký sự kiện là `logs/kotsubu-pearl-<time>.jsonl` trong thư mục hiện tại.
+* Các lưu ý về phần mềm diệt virus và về cảnh báo của Windows không áp dụng.
+* `--background` không dùng được trên WSL (Linux bên trong Windows). Ở đó driver NVIDIA không phân biệt phần việc của chính
+  phần mềm đào với phần việc của chương trình khác, nên nếu chạy với tùy chọn này thì phần mềm đào sẽ tạm dừng hết lần này đến lần khác do phần việc của chính nó.
+  Trên WSL, phần mềm đào từ chối khởi động khi có `--background`. Nếu bạn muốn dùng `--background` trên máy tính Windows, hãy dùng gói Windows.
+* Trên máy tính khởi động trực tiếp vào Linux, chưa có ai chạy bản này với `--background`.
+* Bản Linux có thêm một tùy chọn, `--priority PATH`: phần mềm đào tạm dừng trong lúc chương trình được chỉ định
+  đang tính toán trên GPU. Trên WSL tùy chọn này không hoạt động: driver NVIDIA ở đó không cho biết chương trình nào
+  đang tính toán trên GPU, nên phần mềm đào không tạm dừng vì chương trình được chỉ định, hoặc tạm dừng trong chốc lát
+  rồi đào tiếp trong khi chương trình đó vẫn đang tính toán. Khi được khởi động với `--priority` trên WSL, phần mềm đào
+  in ra một lưu ý rằng `--priority` không hoạt động ở đó. Trên máy tính khởi động trực tiếp vào Linux, chưa có ai chạy bản này với `--priority`.
+* Khi báo lỗi, hãy cho biết bản phân phối Linux của bạn và phiên bản của nó, thay cho phiên bản Windows.
 
 ## Ý nghĩa của các dòng share
 
@@ -191,10 +266,14 @@ Những gì đã kiểm tra và chưa kiểm tra:
   mã hóa và qua TLS (lần chạy dài nhất: 2 giờ), ở pool thứ hai và pool thứ ba qua TCP không mã hóa, 15 phút ở mỗi pool trong hai pool này.
 * Mới chỉ kiểm tra với một pool kiểm thử bên trong phần mềm, chưa kiểm tra trên pool thật: việc kết nối lại sau
   khi mất kết nối.
-* Chính bản này đã chạy ở pool thứ nhất trong 91 phút qua TLS. Trong 91 phút đó, bản này đã hai lần chuyển sang
-  phiên đăng nhập thu phí, và cả hai lần đều quay lại. Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận,
-  trừ một share: khi share đó đến nơi, pool đã chuyển sang công việc tiếp theo (`SHARE STALE`). Ở phiên đăng nhập thu phí,
-  có một share được tìm thấy, và share đó đã được chấp nhận. Các lần chạy còn lại được thực hiện bằng một số bản dựng trước đó.
+* Chính bản Windows đã chạy ở pool thứ nhất trong 35 phút qua TLS. Trong 35 phút đó, bản Windows đã một lần chuyển sang
+  phiên đăng nhập thu phí rồi quay lại. Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận. Ở phiên đăng nhập
+  thu phí, có hai share được tìm thấy, và hai share đó đã được chấp nhận. Các lần chạy còn lại được thực hiện bằng một số
+  bản dựng trước đó.
+* Bản Linux: mới chỉ kiểm tra trên WSL2 (phần tự kiểm tra, một pool kiểm thử bên trong phần mềm, và một lần chạy ở pool
+  thứ nhất trong 35 phút qua TLS). Trong 35 phút đó, bản Linux đã một lần chuyển sang phiên đăng nhập thu phí rồi quay lại.
+  Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận. Trong 36 giây ở phiên đăng nhập thu phí, không có share nào
+  được tìm thấy. Chưa có ai chạy bản Linux trên máy tính khởi động trực tiếp vào Linux.
 * Chưa kiểm tra: chạy lâu hơn 2 giờ, các pool khác, các GPU khác, nhiều hơn một GPU,
   máy chưa từng cài CUDA Toolkit và cũng chưa từng cài Visual Studio.
 

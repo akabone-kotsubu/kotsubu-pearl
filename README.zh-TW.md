@@ -1,4 +1,4 @@
-# kotsubu-pearl — 適用於 NVIDIA 顯示卡的非官方 PearlHash 挖礦程式（Windows）
+# kotsubu-pearl — 適用於 NVIDIA 顯示卡的非官方 PearlHash 挖礦程式（Windows 與 Linux）
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
 
@@ -25,6 +25,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `THIRD_PARTY_LICENSES.txt` | 連結進本程式的 Rust 函式庫的授權條款全文。 |
 | `SHA256SUMS.txt` | 壓縮檔內各檔案的 SHA-256。 |
 
+上表列出的是 Windows 版壓縮檔。Linux 版壓縮檔以另外三個檔案取代表中的前兩個檔案：請參閱下方的「Linux」。
+
 ## 系統需求
 
 * Windows 10 或 11，64 位元
@@ -34,6 +36,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 只在一張 RTX 50 系列顯示卡上測試過。同系列的其他顯示卡預期可以運作，但尚未試過。最近一次測試使用的是 NVIDIA 驅動程式 621.47。
 
 本版本僅適用於 RTX 50 系列。其中不含給較舊顯示卡（RTX 40 系列及更早）使用的程式碼。
+
+關於 Linux，請參閱下方的「Linux」。
 
 ## 開始之前
 
@@ -73,7 +77,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `--pool URL` | 礦池端點：`HOST:PORT`、`stratum+tcp://HOST:PORT` 或 `stratum+ssl://HOST:PORT`（TLS）。每個備用礦池各再指定一次這個選項 |
 | `--wallet`, `--worker` | 登入礦池時所需的資訊 |
 | `--password TEXT` | 礦池密碼（礦池要求時填寫）。不加這個選項時，如果已設定環境變數 `POOL_PASSWORD`，程式就使用它的值；沒有設定則使用 `x` |
-| `--seconds N` | 執行 N 秒後停止（預設：不限時） |
+| `--seconds N` | 挖礦 N 秒後停止；礦池在最初的 N 秒內沒有送來任何任務時也會停止（預設：不限時） |
 | `--device N` | 顯示卡編號（預設 0） |
 | `--list-devices` | 列出顯示卡及其用於 `--device` 的編號，然後結束 |
 | `--max-temp C` | 顯示卡達到此溫度時停止挖礦並結束（預設 85 °C） |
@@ -109,6 +113,62 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 一個 `kotsubu-pearl.exe` 處理程序在一張顯示卡上挖礦。在有多張顯示卡的電腦上，請為每張顯示卡各啟動一個處理程序：`--device 0`、`--device 1`，依此類推。使用 `start-example.bat` 時，請為每張顯示卡各複製一份該檔案，並把這個選項寫進每份複本的 `EXTRA` 那一行。請為每個處理程序設定各自的 `--worker` 名稱，讓礦池把它們分開顯示。也請為每個處理程序設定各自的 `--log` 檔案。
 
 尚未在有多張顯示卡的電腦上試過。
+
+## Linux
+
+Linux 版壓縮檔 `kotsubu-pearl-0.1.3-linux64.tar.gz` 裡是同一個挖礦程式。本說明文件的其餘內容同樣適用於它。本節列出不同之處。
+
+**只在 WSL2 下確認過。** Linux 版本已在 WSL2 下建置並測試過（Windows 內的 Ubuntu 24.04，搭配 Windows 版 NVIDIA 驅動程式）。它尚未在直接以 Linux 開機的電腦上執行過，也尚未在挖礦作業系統上執行過。請把它當作實驗性版本看待。
+
+### Linux 版壓縮檔內容
+
+| 檔案 | 說明 |
+|---|---|
+| `kotsubu-pearl` | 挖礦程式本體。它是單一檔案：旁邊不需要其他任何檔案。 |
+| `start-example.sh` | 啟動檔範例。複製一份，在複本中填入你的礦池和錢包，然後執行複本。 |
+| `kotsubu-pearl.service.example` | systemd 使用者單元（user unit）範例，用來以服務的方式執行挖礦程式。 |
+
+其餘檔案與 Windows 版壓縮檔中的相同。
+
+### Linux 上的系統需求
+
+* x86-64 處理器上的 64 位元 Linux，且 glibc 為 2.34 或更新版本（例如 Ubuntu 22.04 或更新版本）
+* 上方「系統需求」中所列的顯示卡，搭配 Linux 版 NVIDIA 驅動程式（支援 CUDA 12.8 或更新版本的驅動程式）。**不需要**安裝 CUDA Toolkit。
+* 不需要 root 權限。程式不會要求這項權限。
+
+### 檢查下載的檔案並解壓縮
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+第一個指令顯示的 SHA-256 必須與發布頁面上所示的相同。最後一個指令必須對每個檔案都顯示 `OK`。請只從 https://github.com/akabone-kotsubu/kotsubu-pearl/releases 下載。
+
+### 啟動
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+自我測試最後必須顯示 `self-test passed`。如果沒有顯示，請不要在這台電腦上用這個版本挖礦。與在 Windows 上一樣，按 Ctrl+C 停止挖礦程式。
+
+如果不想每次都輸入指令，可以複製 `start-example.sh`（例如複製為 `start.sh`），用文字編輯器在複本中填入同樣的值，再用 `sh start.sh` 執行複本。若要以服務的方式執行挖礦程式，請參閱 `kotsubu-pearl.service.example` 開頭的幾行。
+
+### 其他不同之處
+
+* 本說明文件中寫著 `kotsubu-pearl.exe` 的地方，Linux 上的檔案是 `kotsubu-pearl`。請以 `./kotsubu-pearl` 啟動。
+* 顯示卡核心（kernel）函式庫是從記憶體載入的：程式不會把任何函式庫檔案寫到暫存資料夾。
+* `--tune` 的結果會存到 `~/.cache/kotsubu-pearl/tune.json`。如果已設定 `XDG_CACHE_HOME`，則改存到 `$XDG_CACHE_HOME/kotsubu-pearl/tune.json`。
+* 事件記錄檔是目前資料夾下的 `logs/kotsubu-pearl-<time>.jsonl`。
+* 關於防毒軟體和 Windows 警告的說明不適用。
+* `--background` 在 WSL（Windows 內的 Linux）下無法使用。在那裡，NVIDIA 驅動程式不會把挖礦程式自己的工作與其他程式的工作區分開，因此若加上這個選項，挖礦程式就會因為自己的工作而一再暫停。在 WSL 下加上 `--background` 時，挖礦程式會拒絕啟動。如果想在 Windows 電腦上使用 `--background`，請用 Windows 版壓縮檔。
+* 在直接以 Linux 開機的電腦上，這個版本尚未加上 `--background` 執行過。
+* Linux 版本多了一個選項 `--priority PATH`：指定的程式在用顯示卡運算時，挖礦程式會暫停。在 WSL 下這個選項無法運作：那裡的 NVIDIA 驅動程式不會告知是哪個程式在用顯示卡運算，因此挖礦程式不會為指定的程式暫停，或者暫停片刻後，在該程式仍在運算時就恢復挖礦。在 WSL 下加上 `--priority` 啟動時，挖礦程式會顯示一則提示，說明 `--priority` 在那裡無法運作。在直接以 Linux 開機的電腦上，這個版本尚未加上 `--priority` 執行過。
+* 回報問題時，請以你的 Linux 發行版及其版本代替 Windows 版本。
 
 ## 份額訊息行的意義
 
@@ -165,7 +225,8 @@ https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 
 * 已確認：自我測試；在三個礦池上挖礦（一張 RTX 50 系列顯示卡）：在第一個礦池上透過一般 TCP 連線和 TLS 連線都執行過（最長一次執行 2 小時），在第二個和第三個礦池上透過一般 TCP 連線各執行了 15 分鐘。
 * 只在程式內建的測試礦池上確認過、未在真實礦池上確認：連線中斷後的重新連線。
-* 這個版本本身已在第一個礦池上透過 TLS 執行過 91 分鐘。在這 91 分鐘內，這個版本切換到用於開發者費用的登入再切換回來，共兩個來回。在使用者的登入上，除了一個份額以外，其餘份額都被接受：那一個份額送達時，礦池已經換到下一個任務（`SHARE STALE`）。在用於開發者費用的登入上，找到了一個份額，而且已被接受。其餘的執行，用的是幾個較早的版本。
+* Windows 版本本身已在第一個礦池上透過 TLS 執行過 35 分鐘。在這 35 分鐘內，這個版本切換到用於開發者費用的登入再切換回來，共一個來回。在使用者的登入上，所有份額都被接受。在用於開發者費用的登入上，找到了兩個份額，而且都已被接受。其餘的執行，用的是幾個較早的版本。
+* Linux 版本：只在 WSL2 下確認過（自我測試、程式內建的測試礦池，以及在第一個礦池上透過 TLS 進行的一次 35 分鐘的執行）。在這 35 分鐘內，這個版本切換到用於開發者費用的登入再切換回來，共一個來回。在使用者的登入上，所有份額都被接受。在用於開發者費用的登入上的那 36 秒內，沒有找到任何份額。它尚未在直接以 Linux 開機的電腦上執行過。
 * 尚未確認：超過 2 小時的連續執行、其他礦池、其他顯示卡、多張顯示卡、既從未安裝過 CUDA Toolkit 也從未安裝過 Visual Studio 的電腦。
 
 請把它當作早期版本看待。

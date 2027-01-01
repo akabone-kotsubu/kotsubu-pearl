@@ -1,4 +1,4 @@
-# kotsubu-pearl — un minero PearlHash no oficial para GPU NVIDIA (Windows)
+# kotsubu-pearl — un minero PearlHash no oficial para GPU NVIDIA (Windows y Linux)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | **Español** | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
 
@@ -26,6 +26,8 @@ Para preguntas e informes de errores, use la página de Issues de este proyecto 
 | `THIRD_PARTY_LICENSES.txt` | Textos de las licencias de las bibliotecas de Rust incluidas en el programa. |
 | `SHA256SUMS.txt` | SHA-256 de los archivos de este paquete. |
 
+La tabla muestra el paquete para Windows. El paquete para Linux tiene otros tres archivos en lugar de los dos primeros de la tabla: véase "Linux" más abajo.
+
 ## Requisitos
 
 * Windows 10 u 11, de 64 bits
@@ -37,6 +39,8 @@ han probado.
 Probado por última vez con el controlador NVIDIA 621.47.
 
 Esta versión es solo para la serie RTX 50. No incluye código para tarjetas más antiguas (serie RTX 40 y anteriores).
+
+Para Linux, véase "Linux" más abajo.
 
 ## Antes de empezar
 
@@ -86,7 +90,7 @@ Esta versión es solo para la serie RTX 50. No incluye código para tarjetas má
 | `--pool URL` | Dirección del pool: `HOST:PORT`, `stratum+tcp://HOST:PORT` o `stratum+ssl://HOST:PORT` (TLS). Vuelva a indicar la opción para cada pool de respaldo |
 | `--wallet`, `--worker` | Lo que el pool pide al iniciar sesión |
 | `--password TEXT` | Contraseña del pool, si su pool la pide. Sin esta opción, el minero usa la variable de entorno `POOL_PASSWORD` si está definida, y `x` si no lo está |
-| `--seconds N` | Detenerse tras N segundos (por defecto: sin límite) |
+| `--seconds N` | Detenerse tras N segundos de minado, o si el pool no ha enviado ningún trabajo en los primeros N segundos (por defecto: sin límite) |
 | `--device N` | Número de GPU (por defecto 0) |
 | `--list-devices` | Mostrar las GPU con sus números para `--device` y terminar |
 | `--max-temp C` | Dejar de minar y terminar a esta temperatura de la GPU (por defecto 85 °C) |
@@ -131,6 +135,81 @@ en la línea `EXTRA` de cada copia. Dé a cada proceso su propio nombre de `--wo
 por separado. Dé también a cada uno su propio archivo de `--log`.
 
 Esto no se ha probado en un equipo con más de una GPU.
+
+## Linux
+
+El paquete para Linux, `kotsubu-pearl-0.1.3-linux64.tar.gz`, contiene el mismo minero. El resto de esta descripción
+también se aplica a este paquete. Esta sección enumera lo que es distinto.
+
+**Comprobado solo en WSL2.** La versión para Linux se ha compilado y probado en WSL2 (Ubuntu 24.04 dentro de Windows,
+con el controlador NVIDIA de Windows). Nadie la ha ejecutado en un equipo que arranque directamente en Linux, ni en un
+sistema operativo de minería. Por favor, considérela experimental.
+
+### Qué contiene el paquete para Linux
+
+| Archivo | Qué es |
+|---|---|
+| `kotsubu-pearl` | El minero. Es un solo archivo: no necesita ningún otro archivo junto a él. |
+| `start-example.sh` | Un archivo de inicio de ejemplo. Cópielo, ponga su pool y su billetera en la copia y ejecute la copia. |
+| `kotsubu-pearl.service.example` | Un ejemplo de unidad de usuario de systemd, para ejecutar el minero como servicio. |
+
+Los demás archivos son los mismos que en el paquete para Windows.
+
+### Requisitos en Linux
+
+* Linux de 64 bits en un procesador x86-64, con glibc 2.34 o posterior (por ejemplo, Ubuntu 22.04 o posterior)
+* Una GPU como la indicada más arriba en "Requisitos", con el controlador NVIDIA para Linux (uno que sea compatible con
+  CUDA 12.8 o posterior). **No** hace falta el CUDA Toolkit.
+* No hace falta root. El minero no lo pide.
+
+### Compruebe la descarga y descomprímala
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+El primer comando debe mostrar el SHA-256 que figura en la página del lanzamiento. El último debe mostrar `OK` para
+cada archivo.
+Descargue solo desde https://github.com/akabone-kotsubu/kotsubu-pearl/releases.
+
+### Inicio
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+La autocomprobación debe terminar con `self-test passed`. Si no es así, no mine con esta versión en este equipo.
+Detenga el minero con Ctrl+C, igual que en Windows.
+
+En lugar de escribir el comando cada vez, puede copiar `start-example.sh` (por ejemplo, a `start.sh`), poner los mismos
+valores en la copia con un editor de texto y ejecutarla con `sh start.sh`. Para ejecutar el minero como servicio,
+véanse las primeras líneas de `kotsubu-pearl.service.example`.
+
+### Qué más es distinto
+
+* Donde esta descripción dice `kotsubu-pearl.exe`, el archivo de Linux es `kotsubu-pearl`. Inícielo como `./kotsubu-pearl`.
+* La biblioteca de kernels para la GPU se carga desde la memoria: el minero no escribe ningún archivo de biblioteca en
+  una carpeta temporal.
+* El resultado de `--tune` se guarda en `~/.cache/kotsubu-pearl/tune.json`. Si `XDG_CACHE_HOME` está definida, se guarda
+  en `$XDG_CACHE_HOME/kotsubu-pearl/tune.json` en su lugar.
+* El registro de eventos es `logs/kotsubu-pearl-<time>.jsonl` en la carpeta actual.
+* Las notas sobre los antivirus y sobre el aviso de Windows no se aplican.
+* `--background` no está disponible en WSL (Linux dentro de Windows). Allí, el controlador NVIDIA no distingue entre el
+  trabajo del propio minero y el de otro programa, así que con esta opción el minero se pondría en pausa una y otra vez
+  a causa de su propio trabajo. El minero se niega a iniciarse con `--background` en WSL. Si quiere `--background` en un
+  equipo con Windows, use el paquete para Windows.
+* En un equipo que arranque directamente en Linux, nadie ha ejecutado esta versión con `--background`.
+* La versión para Linux tiene una opción más, `--priority PATH`: el minero hace una pausa mientras el programa indicado
+  calcula en la GPU. En WSL no funciona: allí el controlador NVIDIA no dice qué programa calcula en la GPU, así que el
+  minero no hace una pausa por el programa indicado, o hace una pausa por un momento y reanuda el minado mientras ese
+  programa sigue calculando. Cuando se inicia con `--priority` en WSL, el minero muestra una nota que indica que
+  `--priority` no funciona allí. En un equipo que arranque directamente en Linux, nadie ha ejecutado esta versión con
+  `--priority`.
+* Al informar de un problema, indique su distribución de Linux y la versión de esta en lugar de la versión de Windows.
 
 ## Qué significan las líneas de shares
 
@@ -199,11 +278,15 @@ Qué se ha comprobado y qué no:
   por TCP sin cifrar y por TLS (ejecución más larga: 2 horas), en el segundo y en el tercero por TCP sin cifrar durante 15 minutos en cada uno.
 * Comprobado solo con un pool de prueba dentro del programa, no en un pool real: la reconexión tras una pérdida
   de conexión.
-* Esta misma versión se ha ejecutado en el primer pool durante 91 minutos por TLS. En esos 91 minutos, esta
-  versión hizo dos veces el cambio de ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron
-  todos los shares menos uno: el pool ya había pasado al siguiente trabajo cuando llegó ese share (`SHARE STALE`).
-  En la sesión de la comisión se encontró un share, y fue aceptado. Las demás ejecuciones se hicieron con varias
-  versiones anteriores.
+* La propia versión para Windows se ha ejecutado en el primer pool durante 35 minutos por TLS. En esos 35 minutos, esta
+  versión hizo una vez el cambio de ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron
+  todos los shares. En la sesión de la comisión se encontraron dos shares, y fueron aceptados. Las demás ejecuciones
+  se hicieron con varias versiones anteriores.
+* La versión para Linux: comprobada solo en WSL2 (la autocomprobación, un pool de prueba dentro del programa y una
+  ejecución en el primer pool durante 35 minutos por TLS). En esos 35 minutos, esta versión hizo una vez el cambio de
+  ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron todos los shares. Durante los 36
+  segundos en la sesión de la comisión no se encontró ningún share. Nadie ha ejecutado esta versión en un equipo que
+  arranque directamente en Linux.
 * Aún sin comprobar: ejecuciones de más de 2 horas, otros pools, otras GPU, más de una GPU,
   un equipo en el que nunca se hayan instalado ni el CUDA Toolkit ni Visual Studio.
 

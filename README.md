@@ -1,4 +1,4 @@
-# kotsubu-pearl — an unofficial PearlHash miner for NVIDIA GPUs (Windows)
+# kotsubu-pearl — an unofficial PearlHash miner for NVIDIA GPUs (Windows and Linux)
 
 **English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
 
@@ -24,6 +24,8 @@ For questions and bug reports, please use the Issues page of this project on Git
 | `THIRD_PARTY_LICENSES.txt` | License texts of the Rust libraries linked into the program. |
 | `SHA256SUMS.txt` | SHA-256 of the files in this package. |
 
+The table shows the Windows package. The Linux package has three other files in place of the first two of the table: see "Linux" below.
+
 ## Requirements
 
 * Windows 10 or 11, 64-bit
@@ -34,6 +36,8 @@ Tested on a single RTX 50 series card. Other cards of the series are expected to
 Last tested with NVIDIA driver 621.47.
 
 This build is for the RTX 50 series only. It carries no code for older cards (RTX 40 series and earlier).
+
+For Linux, see "Linux" below.
 
 ## Before you start
 
@@ -81,7 +85,7 @@ This build is for the RTX 50 series only. It carries no code for older cards (RT
 | `--pool URL` | Pool endpoint: `HOST:PORT`, `stratum+tcp://HOST:PORT`, or `stratum+ssl://HOST:PORT` (TLS). Give the option again for each backup pool |
 | `--wallet`, `--worker` | What the pool asks for at login |
 | `--password TEXT` | Pool password, if your pool asks for one. Without this option the miner uses the environment variable `POOL_PASSWORD` if it is set, and `x` if it is not |
-| `--seconds N` | Stop after N seconds (default: no limit) |
+| `--seconds N` | Stop after N seconds of mining, or when the pool has sent no job in the first N seconds (default: no limit) |
 | `--device N` | GPU number (default 0) |
 | `--list-devices` | List the GPUs with their numbers for `--device`, then exit |
 | `--max-temp C` | Stop mining and exit at this GPU temperature (default 85 °C) |
@@ -124,6 +128,77 @@ One `kotsubu-pearl.exe` process mines on one GPU. On a PC with several GPUs, sta
 Give each process its own `--worker` name, so that the pool shows them separately. Give each its own `--log` file as well.
 
 This has not been tried on a PC with more than one GPU.
+
+## Linux
+
+The Linux package, `kotsubu-pearl-0.1.3-linux64.tar.gz`, holds the same miner. The rest of this description
+applies to it as well. This section lists what is different.
+
+**Checked under WSL2 only.** The Linux build has been built and tested under WSL2 (Ubuntu 24.04 inside Windows,
+with the Windows NVIDIA driver). It has not been run on a PC that boots directly into Linux, and not on a mining OS.
+Please treat it as experimental.
+
+### What is in the Linux package
+
+| File | What it is |
+|---|---|
+| `kotsubu-pearl` | The miner. It is a single file: it needs no other files beside it. |
+| `start-example.sh` | An example start file. Copy it, set your pool and wallet in the copy, and run the copy. |
+| `kotsubu-pearl.service.example` | An example systemd user unit, for running the miner as a service. |
+
+The other files are the same as in the Windows package.
+
+### Requirements on Linux
+
+* 64-bit Linux on an x86-64 processor, with glibc 2.34 or newer (for example Ubuntu 22.04 or later)
+* A GPU as listed under "Requirements" above, with the NVIDIA driver for Linux (one that supports CUDA 12.8 or newer).
+  The CUDA Toolkit is **not** needed.
+* Root is not needed. The miner does not ask for it.
+
+### Check the download and unpack it
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+The first command must print the SHA-256 shown on the release page. The last one must print `OK` for every file.
+Download only from https://github.com/akabone-kotsubu/kotsubu-pearl/releases.
+
+### Start
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+The self-test must end with `self-test passed`. If it does not, do not mine with this build on this PC.
+Stop the miner with Ctrl+C, as on Windows.
+
+Instead of typing the command each time, you can copy `start-example.sh` (for example to `start.sh`), set the same
+values in the copy with a text editor, and run it with `sh start.sh`. To run the miner as a service, see the
+first lines of `kotsubu-pearl.service.example`.
+
+### What else is different
+
+* Where this description says `kotsubu-pearl.exe`, the Linux file is `kotsubu-pearl`. Start it as `./kotsubu-pearl`.
+* The GPU kernel library is loaded from memory: the miner writes no library file to a temporary folder.
+* The result of `--tune` goes to `~/.cache/kotsubu-pearl/tune.json`. If `XDG_CACHE_HOME` is set, it goes to
+  `$XDG_CACHE_HOME/kotsubu-pearl/tune.json` instead.
+* The event log is `logs/kotsubu-pearl-<time>.jsonl` in the current folder.
+* The notes on antivirus software and on the Windows warning do not apply.
+* `--background` is not available under WSL (Linux inside Windows). There the NVIDIA driver does not tell the
+  miner's own work from another program's, so with this option the miner would pause again and again because of
+  its own work. It refuses to start with `--background` under WSL. If you want `--background` on a Windows PC, use the Windows package.
+* On a PC that boots directly into Linux, this build has not been run with `--background`.
+* The Linux build has one more option, `--priority PATH`: the miner pauses while the named program computes on
+  the GPU. Under WSL it does not work: the NVIDIA driver there does not say which program computes on the GPU,
+  so the miner does not pause for the named program, or pauses for a moment and resumes while that program
+  still computes. When it is started with `--priority` under WSL, the miner prints a note that `--priority` does
+  not work there. On a PC that boots directly into Linux, this build has not been run with `--priority`.
+* In a problem report, give your Linux distribution and its version in place of the Windows version.
 
 ## What the share lines mean
 
@@ -189,10 +264,13 @@ What has been checked, and what has not:
 * Checked: the self-test, and pool mining on three pools, on one RTX 50 series card: on the first pool over
   plain TCP and over TLS (longest run: 2 hours), on the second and on the third over plain TCP for 15 minutes each.
 * Checked against a test pool inside the program only, not on a real pool: reconnecting after a lost connection.
-* This build itself has run on the first pool for 91 minutes over TLS. In the 91 minutes, this build made two
-  switches to the fee login and back. On the user's login, every share was accepted except one: the pool had
-  already moved on to the next job when that share arrived (`SHARE STALE`). On the fee login, one share was
-  found, and it was accepted. The other runs were made with several earlier builds.
+* The Windows build itself has run on the first pool for 35 minutes over TLS. In the 35 minutes, this build made one
+  switch to the fee login and back. On the user's login, every share was accepted. On the fee login, two shares
+  were found, and they were accepted. The other runs were made with several earlier builds.
+* The Linux build: checked under WSL2 only (the self-test, a test pool inside the program, and a run on the first
+  pool for 35 minutes over TLS). In the 35 minutes, this build made one switch to the fee login and back. On the
+  user's login, every share was accepted. During the 36 seconds on the fee login, no share was found. It has not
+  been run on a PC that boots directly into Linux.
 * Not checked yet: runs longer than 2 hours, other pools, other GPUs, more than one GPU,
   a PC on which neither the CUDA Toolkit nor Visual Studio has ever been installed.
 

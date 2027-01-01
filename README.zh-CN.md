@@ -1,4 +1,4 @@
-# kotsubu-pearl — 面向 NVIDIA 显卡的非官方 PearlHash 挖矿程序（Windows）
+# kotsubu-pearl — 面向 NVIDIA 显卡的非官方 PearlHash 挖矿程序（Windows 和 Linux）
 
 [English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Türkçe](README.tr.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
 
@@ -25,6 +25,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `THIRD_PARTY_LICENSES.txt` | 程序中链接的 Rust 库的许可证全文。 |
 | `SHA256SUMS.txt` | 压缩包内各文件的 SHA-256。 |
 
+表中列出的是 Windows 版压缩包。Linux 版压缩包中，表中的前两个文件换成了另外三个文件，请参阅下文的“Linux”。
+
 ## 运行要求
 
 * Windows 10 或 11，64 位
@@ -35,6 +37,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 最近一次测试使用的是 NVIDIA 驱动 621.47。
 
 本版本仅适用于 RTX 50 系列。其中不包含面向旧款显卡（RTX 40 系列及更早）的代码。
+
+关于 Linux，请参阅下文的“Linux”。
 
 ## 开始之前
 
@@ -78,7 +82,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 | `--pool URL` | 矿池地址：`HOST:PORT`、`stratum+tcp://HOST:PORT` 或 `stratum+ssl://HOST:PORT`（TLS）。为每个备用矿池再写一次本选项 |
 | `--wallet`, `--worker` | 登录矿池时使用的信息 |
 | `--password TEXT` | 矿池密码（矿池要求时填写）。不加这个选项时，如果设置了环境变量 `POOL_PASSWORD`，程序就使用它的值；没有设置则使用 `x` |
-| `--seconds N` | 运行 N 秒后停止（默认：不限时） |
+| `--seconds N` | 挖矿 N 秒后停止；或者矿池在最初的 N 秒内没有发来任何任务时停止（默认：不限时） |
 | `--device N` | 显卡编号（默认 0） |
 | `--list-devices` | 列出显卡及其用于 `--device` 的编号，然后退出 |
 | `--max-temp C` | 显卡达到该温度时停止挖矿并退出（默认 85 °C） |
@@ -117,6 +121,74 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 请给每个进程设置各自的矿工名（`--worker`），让矿池把它们分开显示。也请给每个进程设置各自的 `--log` 文件。
 
 尚未在有多块显卡的电脑上试过。
+
+## Linux
+
+Linux 版压缩包 `kotsubu-pearl-0.1.3-linux64.tar.gz` 中是同一个挖矿程序。本说明的其余内容对它同样适用。
+本节列出不同之处。
+
+**仅在 WSL2 下确认过。** Linux 版是在 WSL2 下构建并测试的（Windows 中的 Ubuntu 24.04，使用 Windows 的 NVIDIA 驱动）。
+它尚未在开机直接进入 Linux 的电脑上运行过，也尚未在挖矿专用操作系统上运行过。请把它当作实验性版本看待。
+
+### Linux 版压缩包的内容
+
+| 文件 | 说明 |
+|---|---|
+| `kotsubu-pearl` | 挖矿程序本体。它是单个文件：旁边不需要任何其他文件。 |
+| `start-example.sh` | 启动文件示例。复制一份，在副本中填入你的矿池和钱包，然后运行副本。 |
+| `kotsubu-pearl.service.example` | systemd 用户单元示例，用于把挖矿程序作为服务运行。 |
+
+其余文件与 Windows 版压缩包中的相同。
+
+### Linux 上的运行要求
+
+* x86-64 处理器上的 64 位 Linux，glibc 为 2.34 或更高版本（例如 Ubuntu 22.04 或更高版本）
+* 上文“运行要求”中列出的显卡，以及适用于 Linux 的 NVIDIA 驱动（支持 CUDA 12.8 或更高版本）。
+  **不需要**安装 CUDA Toolkit。
+* 不需要 root 权限。程序不会请求该权限。
+
+### 校验下载的文件并解压
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+第一条命令输出的 SHA-256 必须与发布页面上显示的一致。最后一条命令必须对每个文件都输出 `OK`。
+请只从 https://github.com/akabone-kotsubu/kotsubu-pearl/releases 下载。
+
+### 启动
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+自检最后必须显示 `self-test passed`。如果没有显示，请不要在这台电脑上用这个版本挖矿。
+与 Windows 上一样，按 Ctrl+C 停止程序。
+
+如果不想每次都输入命令，可以复制 `start-example.sh`（例如复制为 `start.sh`），用文本编辑器在副本中填好同样的值，
+然后用 `sh start.sh` 运行它。要把程序作为服务运行，请看 `kotsubu-pearl.service.example` 开头的几行。
+
+### 其他不同之处
+
+* 本说明中写 `kotsubu-pearl.exe` 的地方，Linux 上的文件是 `kotsubu-pearl`。请用 `./kotsubu-pearl` 启动它。
+* 显卡计算内核（kernel）库从内存中加载：程序不会向临时文件夹写入任何库文件。
+* `--tune` 的结果写入 `~/.cache/kotsubu-pearl/tune.json`。如果设置了 `XDG_CACHE_HOME`，则改为写入
+  `$XDG_CACHE_HOME/kotsubu-pearl/tune.json`。
+* 事件日志是当前文件夹下的 `logs/kotsubu-pearl-<time>.jsonl`。
+* 关于杀毒软件和 Windows 警告的说明不适用。
+* `--background` 在 WSL（Windows 中的 Linux）下不可用。在 WSL 下，NVIDIA 驱动不区分挖矿程序自己的计算和其他程序的计算，
+  因此，假如带这个选项运行，挖矿程序就会因为自己的计算而一次又一次地暂停。在 WSL 下加上 `--background` 时，挖矿程序拒绝启动。
+  如果想在 Windows 电脑上使用 `--background`，请使用 Windows 版压缩包。
+* 在开机直接进入 Linux 的电脑上，尚未带 `--background` 选项运行过本版本。
+* Linux 版多了一个选项 `--priority PATH`：指定的程序使用显卡计算时，挖矿程序暂停。在 WSL 下它不起作用：
+  那里的 NVIDIA 驱动不会告知是哪个程序在使用显卡计算，因此挖矿程序不会为指定的程序暂停，
+  或者暂停片刻后，在该程序仍在计算时就恢复挖矿。在 WSL 下加上 `--priority` 启动时，挖矿程序会输出一条提示，
+  说明 `--priority` 在那里不起作用。在开机直接进入 Linux 的电脑上，尚未带 `--priority` 选项运行过本版本。
+* 报告问题时，请提供你的 Linux 发行版及其版本，以代替 Windows 版本。
 
 ## 份额信息行的含义
 
@@ -178,9 +250,12 @@ https://github.com/akabone-kotsubu/kotsubu-pearl/blob/main/SUPPORT.md
 * 已确认：自检；在三个矿池上挖矿（一块 RTX 50 系列显卡）：在第一个矿池上通过普通 TCP 连接和 TLS 连接都运行过（最长一次运行 2 小时），
   在第二个和第三个矿池上通过普通 TCP 连接各运行了 15 分钟。
 * 仅在程序内置的测试矿池上确认过、未在真实矿池上确认：连接中断后的重新连接。
-* 本版本自身已在第一个矿池上通过 TLS 运行过 91 分钟。在这 91 分钟里，本版本完成了两次往返切换：切换到开发者费用的登录身份，再切换回来。
-  在用户的登录身份下，除一个份额外，其余份额都被接受了：那一个份额送达时，矿池已经转到下一个任务（`SHARE STALE`）。
-  在开发者费用的登录身份下，找到了一个份额，并已被接受。其余的运行是用几个更早的版本完成的。
+* Windows 版自身已在第一个矿池上通过 TLS 运行过 35 分钟。在这 35 分钟里，该版本完成了一次往返切换：切换到开发者费用的登录身份，再切换回来。
+  在用户的登录身份下，所有份额都被接受了。在开发者费用的登录身份下，找到了两个份额，并且都已被接受。
+  其余的运行是用几个更早的版本完成的。
+* Linux 版：仅在 WSL2 下确认过（自检、程序内置的测试矿池，以及一次在第一个矿池上通过 TLS 进行的 35 分钟运行）。
+  在这 35 分钟里，该版本完成了一次往返切换：切换到开发者费用的登录身份，再切换回来。在用户的登录身份下，所有份额都被接受了。
+  在开发者费用的登录身份下的那 36 秒里，没有找到任何份额。它尚未在开机直接进入 Linux 的电脑上运行过。
 * 尚未确认：超过 2 小时的连续运行、其他矿池、其他显卡、多块显卡、
   既从未安装过 CUDA Toolkit 也从未安装过 Visual Studio 的电脑。
 

@@ -1,4 +1,4 @@
-# kotsubu-pearl — um minerador PearlHash não oficial para GPUs NVIDIA (Windows)
+# kotsubu-pearl — um minerador PearlHash não oficial para GPUs NVIDIA (Windows e Linux)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Українська](README.uk.md) | [Español](README.es.md) | **Português (Brasil)** | [Türkçe](README.tr.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md)
 
@@ -26,6 +26,8 @@ Para dúvidas e relatos de erros, use a página de Issues deste projeto no GitHu
 | `THIRD_PARTY_LICENSES.txt` | Textos das licenças das bibliotecas Rust incluídas no programa. |
 | `SHA256SUMS.txt` | SHA-256 dos arquivos deste pacote. |
 
+A tabela mostra o pacote para Windows. O pacote para Linux tem três outros arquivos no lugar dos dois primeiros da tabela: veja "Linux" abaixo.
+
 ## Requisitos
 
 * Windows 10 ou 11, 64 bits
@@ -37,6 +39,8 @@ testadas.
 Testado pela última vez com o driver da NVIDIA 621.47.
 
 Esta versão é somente para a série RTX 50. Ela não traz código para placas mais antigas (série RTX 40 e anteriores).
+
+Para o Linux, veja "Linux" abaixo.
 
 ## Antes de começar
 
@@ -86,7 +90,7 @@ Esta versão é somente para a série RTX 50. Ela não traz código para placas 
 | `--pool URL` | Endereço da pool: `HOST:PORT`, `stratum+tcp://HOST:PORT` ou `stratum+ssl://HOST:PORT` (TLS). Repita a opção para cada pool de reserva |
 | `--wallet`, `--worker` | O que a pool pede no login |
 | `--password TEXT` | Senha da pool, se a sua pool pedir uma. Sem esta opção, o minerador usa a variável de ambiente `POOL_PASSWORD` se ela estiver definida, e `x` se não estiver |
-| `--seconds N` | Parar após N segundos (padrão: sem limite) |
+| `--seconds N` | Parar após N segundos de mineração, ou quando a pool não tiver enviado nenhum trabalho nos primeiros N segundos (padrão: sem limite) |
 | `--device N` | Número da GPU (padrão 0) |
 | `--list-devices` | Listar as GPUs com os números para `--device` e encerrar |
 | `--max-temp C` | Parar de minerar e encerrar nesta temperatura da GPU (padrão 85 °C) |
@@ -130,6 +134,80 @@ na linha `EXTRA` de cada cópia. Dê a cada processo o seu próprio nome de `--w
 separadamente. Dê também a cada um o seu próprio arquivo de `--log`.
 
 Isso não foi testado em um PC com mais de uma GPU.
+
+## Linux
+
+O pacote para Linux, `kotsubu-pearl-0.1.3-linux64.tar.gz`, contém o mesmo minerador. O restante desta descrição
+também se aplica a ele. Esta seção lista o que é diferente.
+
+**Verificado somente no WSL2.** A versão para Linux foi compilada e testada no WSL2 (Ubuntu 24.04 dentro do Windows,
+com o driver da NVIDIA para Windows). Ela ainda não foi executada em um PC que inicia diretamente no Linux, nem em um
+sistema operacional de mineração. Por favor, considere-a experimental.
+
+### O que há no pacote para Linux
+
+| Arquivo | O que é |
+|---|---|
+| `kotsubu-pearl` | O minerador. É um único arquivo: não precisa de nenhum outro arquivo junto dele. |
+| `start-example.sh` | Um arquivo de inicialização de exemplo. Copie-o, defina a sua pool e a sua carteira na cópia e execute a cópia. |
+| `kotsubu-pearl.service.example` | Um exemplo de unidade de usuário do systemd, para executar o minerador como serviço. |
+
+Os outros arquivos são os mesmos do pacote para Windows.
+
+### Requisitos no Linux
+
+* Linux de 64 bits em um processador x86-64, com a glibc 2.34 ou mais nova (por exemplo, Ubuntu 22.04 ou posterior)
+* Uma GPU como a listada em "Requisitos" acima, com o driver da NVIDIA para Linux (um que tenha suporte ao CUDA 12.8 ou mais novo).
+  O CUDA Toolkit **não** é necessário.
+* O acesso de root não é necessário. O minerador não o pede.
+
+### Confira o download e descompacte-o
+
+```bash
+sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
+cd kotsubu-pearl-0.1.3-linux64
+sha256sum -c SHA256SUMS.txt
+```
+
+O primeiro comando deve mostrar o SHA-256 que aparece na página da release. O último deve mostrar `OK` para cada arquivo.
+Baixe somente de https://github.com/akabone-kotsubu/kotsubu-pearl/releases.
+
+### Iniciar
+
+```bash
+./kotsubu-pearl --self-test
+./kotsubu-pearl --pool HOST:PORT --wallet YOUR_ADDRESS --worker rig1
+```
+
+O autoteste deve terminar com `self-test passed`. Se isso não acontecer, não minere com esta versão neste PC.
+Pare o minerador com Ctrl+C, como no Windows.
+
+Em vez de digitar o comando toda vez, você pode copiar o `start-example.sh` (por exemplo, para `start.sh`), definir os
+mesmos valores na cópia com um editor de texto e executá-la com `sh start.sh`. Para executar o minerador como serviço,
+veja as primeiras linhas do `kotsubu-pearl.service.example`.
+
+### O que mais é diferente
+
+* Onde esta descrição diz `kotsubu-pearl.exe`, o arquivo no Linux é `kotsubu-pearl`. Inicie-o com `./kotsubu-pearl`.
+* A biblioteca de kernels da GPU é carregada a partir da memória: o minerador não grava nenhum arquivo de
+  biblioteca em uma pasta temporária.
+* O resultado do `--tune` vai para `~/.cache/kotsubu-pearl/tune.json`. Se `XDG_CACHE_HOME` estiver definida, o
+  resultado vai para `$XDG_CACHE_HOME/kotsubu-pearl/tune.json` em vez disso.
+* O registro de eventos é `logs/kotsubu-pearl-<time>.jsonl` na pasta atual.
+* As observações sobre antivírus e sobre o aviso do Windows não se aplicam.
+* `--background` não está disponível no WSL (Linux dentro do Windows). Lá, o driver da NVIDIA não distingue o
+  trabalho do próprio minerador do trabalho de outro programa, por isso, com essa opção, o minerador pausaria
+  repetidamente por causa do seu próprio trabalho. No WSL, o minerador se recusa a iniciar com `--background`.
+  Se você quiser o `--background` em um PC com Windows, use o pacote para Windows.
+* Em um PC que inicia diretamente no Linux, esta versão ainda não foi executada com `--background`.
+* A versão para Linux tem uma opção a mais, `--priority PATH`: o minerador pausa enquanto o programa indicado faz
+  cálculos na GPU. No WSL essa opção não funciona: lá, o driver da NVIDIA não informa qual programa faz cálculos
+  na GPU, por isso o minerador não pausa para o programa indicado, ou pausa por um instante e volta a minerar
+  enquanto esse programa ainda faz cálculos. Quando é iniciado com `--priority` no WSL, o minerador mostra uma
+  nota dizendo que o `--priority` não funciona lá. Em um PC que inicia diretamente no Linux, esta versão ainda
+  não foi executada com `--priority`.
+* Ao relatar um problema, informe a sua distribuição Linux e a versão dela no lugar da versão do Windows.
 
 ## O que significam as linhas de share
 
@@ -196,10 +274,13 @@ O que foi verificado e o que não foi:
   criptografia e por TLS (a execução mais longa durou 2 horas), na segunda e na terceira por TCP sem criptografia durante 15 minutos em cada uma.
 * Verificado apenas com uma pool de teste dentro do programa, não em uma pool real: a reconexão após uma perda de
   conexão.
-* Esta própria versão foi executada na primeira pool por 91 minutos por TLS. Nesses 91 minutos, esta versão
-  fez duas vezes a troca de ida e volta para o login da taxa. No login do usuário, todos os shares foram aceitos,
-  menos um: a pool já tinha passado para o próximo trabalho quando esse share chegou (`SHARE STALE`). No login da taxa,
-  foi encontrado um share, e foi aceito. As demais execuções foram feitas com várias versões anteriores.
+* A própria versão para Windows foi executada na primeira pool por 35 minutos por TLS. Nesses 35 minutos, essa versão
+  fez uma vez a troca de ida e volta para o login da taxa. No login do usuário, todos os shares foram aceitos. No login
+  da taxa, foram encontrados dois shares, e foram aceitos. As demais execuções foram feitas com várias versões anteriores.
+* A versão para Linux: verificada somente no WSL2 (o autoteste, uma pool de teste dentro do programa e uma execução
+  na primeira pool por 35 minutos por TLS). Nesses 35 minutos, essa versão fez uma vez a troca de ida e volta para o
+  login da taxa. No login do usuário, todos os shares foram aceitos. Durante os 36 segundos no login da taxa, não foi
+  encontrado nenhum share. Essa versão ainda não foi executada em um PC que inicia diretamente no Linux.
 * Ainda não verificado: execuções com mais de 2 horas, outras pools, outras GPUs, mais de uma GPU,
   um PC em que nunca foram instalados nem o CUDA Toolkit nem o Visual Studio.
 

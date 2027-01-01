@@ -14,7 +14,7 @@ The report is not public: only you and the maintainer can read it.
 
 Please say:
 
-* which version you used (`.\kotsubu-pearl.exe --version`), and the SHA-256 of the file,
+* which version you used (`.\kotsubu-pearl.exe --version`; on Linux: `./kotsubu-pearl --version`), and the SHA-256 of the file,
 * what the problem is, and what someone could do with it,
 * the steps that make it happen.
 
@@ -42,6 +42,6 @@ https://github.com/akabone-kotsubu/kotsubu-pearl/releases
 
 * A warning from antivirus software about the miner. Mining programs are often flagged; see "Before you start"
   in the README.
-* The developer fee. The README describes it, and `.\kotsubu-pearl.exe --fee-info` prints it.
+* The developer fee. The README describes it, and `.\kotsubu-pearl.exe --fee-info` (on Linux: `./kotsubu-pearl --fee-info`) prints it.
 * An ordinary bug, or a question on how to use the miner. Please use the Issues page; see `SUPPORT.md`.
 * A problem with a pool, a wallet or the Pearl network itself. Please tell the pool or the Pearl project.

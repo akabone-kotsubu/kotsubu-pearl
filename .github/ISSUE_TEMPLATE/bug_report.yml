@@ -17,7 +17,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: What `.\kotsubu-pearl.exe --version` prints.
+      description: What `.\kotsubu-pearl.exe --version` prints (on Linux, `./kotsubu-pearl --version`).
       placeholder: kotsubu-pearl 0.1.0
     validations:
       required: true
@@ -44,7 +44,7 @@ body:
     id: command
     attributes:
       label: The command you ran
-      description: The command line, or the lines you changed in your copy of `start-example.bat`. Remove your wallet address.
+      description: The command line, or the lines you changed in your copy of `start-example.bat` (on Linux, `start-example.sh`). Remove your wallet address.
       render: text
     validations:
       required: true
@@ -58,13 +58,13 @@ body:
     id: exit-code
     attributes:
       label: Exit code
-      description: If the miner ended. `start-example.bat` prints it; in PowerShell, `$LASTEXITCODE` shows it.
+      description: If the miner ended. `start-example.bat` (on Linux, `start-example.sh`) prints it; in PowerShell, `$LASTEXITCODE` shows it; in a Linux shell, `echo $?`.
       placeholder: "1, 3 or 4"
   - type: dropdown
     id: self-test
     attributes:
       label: Self-test
-      description: The result of `.\kotsubu-pearl.exe --self-test`.
+      description: The result of `.\kotsubu-pearl.exe --self-test` (on Linux, `./kotsubu-pearl --self-test`).
       options:
         - Not tried
         - It passes
@@ -76,16 +76,16 @@ body:
     id: gpu
     attributes:
       label: GPU
-      description: What `.\kotsubu-pearl.exe --list-devices` prints. If it prints nothing, the name of your GPU and the NVIDIA driver version.
+      description: What `.\kotsubu-pearl.exe --list-devices` prints (on Linux, `./kotsubu-pearl --list-devices`). If it prints nothing, the name of your GPU and the NVIDIA driver version.
       render: text
     validations:
       required: true
   - type: input
-    id: windows
+    id: system
     attributes:
-      label: Windows version
-      description: Press Win+R and run `winver`.
-      placeholder: Windows 11, version 24H2
+      label: Windows version, or Linux distribution
+      description: On Windows, press Win+R and run `winver`. On Linux, the distribution and its version (`cat /etc/os-release` shows it). Say so if it is Linux inside Windows (WSL).
+      placeholder: Windows 11, version 24H2 / Ubuntu 24.04
     validations:
       required: true
   - type: dropdown
@@ -108,7 +108,7 @@ body:
     id: event-log
     attributes:
       label: Event log
-      description: The lines around the problem from `logs\kotsubu-pearl-<time>.jsonl`. You can also attach the file as a `.zip` in "What happened". Read the log first; it has your worker name and the pool's address.
+      description: The lines around the problem from `logs\kotsubu-pearl-<time>.jsonl` (on Linux, `logs/kotsubu-pearl-<time>.jsonl`). You can also attach the file as a `.zip` in "What happened". Read the log first; it has your worker name and the pool's address.
       render: text
   - type: textarea
     id: screen

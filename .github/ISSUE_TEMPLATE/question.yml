@@ -24,7 +24,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: What `.\kotsubu-pearl.exe --version` prints, if you already have the miner.
+      description: What `.\kotsubu-pearl.exe --version` prints (on Linux, `./kotsubu-pearl --version`), if you already have the miner.
       placeholder: kotsubu-pearl 0.1.0
   - type: checkboxes
     id: checks

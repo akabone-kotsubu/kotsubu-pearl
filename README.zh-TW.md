@@ -66,6 +66,8 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
    `YOUR_ADDRESS` 填礦池要求的內容（Pearl 地址或礦池帳號 ID）。`rig1` 是這台電腦的名稱，可以隨意取。
 
+   有些礦池不讀取 `--worker`，而是讀取寫在地址後面的名稱（形如 `YOUR_ADDRESS/rig1`）。如果礦池頁面上顯示的名稱不是您設定的，請寫成 `--wallet YOUR_ADDRESS/rig1`（`--worker` 可以保留不動）。具體用哪種寫法，以礦池自己的頁面為準。
+
    如果不想每次都輸入指令，可以複製 `start-example.bat`，用文字編輯器在複本中填入同樣的值，然後按兩下複本。
 
 4. 按 Ctrl+C 停止。程式會完成進行中的步驟，並等待礦池的最後回覆。再按一次 Ctrl+C 會立即結束。
@@ -111,6 +113,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 ## 多張顯示卡
 
 一個 `kotsubu-pearl.exe` 處理程序在一張顯示卡上挖礦。在有多張顯示卡的電腦上，請為每張顯示卡各啟動一個處理程序：`--device 0`、`--device 1`，依此類推。使用 `start-example.bat` 時，請為每張顯示卡各複製一份該檔案，並把這個選項寫進每份複本的 `EXTRA` 那一行。請為每個處理程序設定各自的 `--worker` 名稱，讓礦池把它們分開顯示。也請為每個處理程序設定各自的 `--log` 檔案。
+對於讀取地址後面名稱的礦池（見「快速開始」），請在地址後面為每個處理程序寫上不同的名稱。
 
 尚未在有多張顯示卡的電腦上試過。
 

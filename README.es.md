@@ -77,6 +77,10 @@ Para Linux, véase "Linux" más abajo.
    `YOUR_ADDRESS` es lo que pide su pool (una dirección de Pearl o un ID de cuenta del pool). `rig1` es cualquier
    nombre para este equipo.
 
+   Algunos pools no leen `--worker`: leen el nombre escrito después de la dirección, como en `YOUR_ADDRESS/rig1`. Si
+   la página de su pool muestra un nombre que usted no indicó, escriba `--wallet YOUR_ADDRESS/rig1` (`--worker` puede
+   quedarse como está). La página del propio pool indica qué formato espera.
+
    En lugar de escribir el comando cada vez, puede copiar `start-example.bat`, poner los mismos valores en la
    copia con un editor de texto y hacer doble clic en la copia.
 
@@ -133,6 +137,8 @@ Cada proceso de `kotsubu-pearl.exe` mina en una sola GPU. En un equipo con varia
 `--device 1`, y así sucesivamente. Con `start-example.bat`, haga una copia del archivo por GPU y escriba la opción
 en la línea `EXTRA` de cada copia. Dé a cada proceso su propio nombre de `--worker`, para que el pool los muestre
 por separado. Dé también a cada uno su propio archivo de `--log`.
+En un pool que lee el nombre escrito después de la dirección (véase "Inicio rápido"), escriba un nombre distinto
+después de la dirección para cada proceso.
 
 Esto no se ha probado en un equipo con más de una GPU.
 

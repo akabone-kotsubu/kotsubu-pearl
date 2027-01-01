@@ -71,6 +71,10 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 
    `YOUR_ADDRESS` 填矿池要求的内容（Pearl 地址或矿池账户 ID）。`rig1` 是给这台电脑起的名字，可以随意填写。
 
+   有些矿池不读取 `--worker`，而是读取写在地址后面的名字（形如 `YOUR_ADDRESS/rig1`）。
+   如果矿池页面上显示的名字不是您设置的，请写成 `--wallet YOUR_ADDRESS/rig1`（`--worker` 可以保留不动）。
+   具体用哪种写法，以矿池自己的页面为准。
+
    如果不想每次都输入命令，可以复制 `start-example.bat`，用文本编辑器在副本中填好同样的值，然后双击副本。
 
 4. 按 Ctrl+C 停止。程序会完成正在进行的步骤，并等待矿池的最后答复。再按一次 Ctrl+C 则立即退出。
@@ -119,6 +123,7 @@ https://github.com/pushsoftnow/blackwell_pearl_miner
 一个 `kotsubu-pearl.exe` 进程在一块显卡上挖矿。在有多块显卡的电脑上，请为每块显卡各启动一个进程：`--device 0`、`--device 1`，依此类推。
 使用 `start-example.bat` 时，请为每块显卡各复制一份该文件，并把这个选项写进每份副本的 `EXTRA` 一行。
 请给每个进程设置各自的矿工名（`--worker`），让矿池把它们分开显示。也请给每个进程设置各自的 `--log` 文件。
+对于读取地址后面名字的矿池（见“快速开始”），请在地址后面为每个进程写上不同的名字。
 
 尚未在有多块显卡的电脑上试过。
 

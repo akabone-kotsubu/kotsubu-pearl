@@ -78,6 +78,10 @@ Linux için aşağıdaki "Linux" bölümüne bakın.
    `YOUR_ADDRESS`, havuzunuzun istediği değerdir (bir Pearl adresi veya bir havuz hesap kimliği). `rig1`, bu
    bilgisayar için herhangi bir addır.
 
+   Bazı havuzlar `--worker` değerini okumaz: adresin arkasına yazılan adı okur, örneğin `YOUR_ADDRESS/rig1`.
+   Havuzunuzun sayfası sizin vermediğiniz bir ad gösteriyorsa `--wallet YOUR_ADDRESS/rig1` yazın (`--worker` olduğu
+   gibi kalabilir). Havuzun hangi biçimi istediği kendi sayfasında belirtilir.
+
    Komutu her seferinde yazmak yerine `start-example.bat` dosyasını kopyalayabilir, aynı değerleri bir metin
    düzenleyiciyle kopyaya yazabilir ve kopyaya çift tıklayabilirsiniz.
 
@@ -133,6 +137,8 @@ Bir `kotsubu-pearl.exe` işlemi tek bir GPU'da madencilik yapar. Birden çok GPU
 başlatın: `--device 0`, `--device 1` ve böyle devam eder. `start-example.bat` dosyasını kullanıyorsanız her GPU için
 dosyanın bir kopyasını oluşturun ve seçeneği her kopyanın `EXTRA` satırına yazın. Havuzun onları ayrı göstermesi için
 her işleme kendi `--worker` adını verin. Her birine kendi `--log` dosyasını da verin.
+Adresin arkasına yazılan adı okuyan bir havuzda ("Hızlı başlangıç" bölümüne bakın) her işlem için adresin arkasına
+ayrı bir ad yazın.
 
 Bu, birden fazla GPU'su olan bir bilgisayarda denenmemiştir.
 

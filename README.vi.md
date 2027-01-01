@@ -74,6 +74,10 @@ Với Linux, xem "Linux" bên dưới.
    `YOUR_ADDRESS` là thông tin pool yêu cầu (địa chỉ Pearl hoặc ID tài khoản của bạn tại pool). `rig1` là tên bất kỳ
    đặt cho máy này.
 
+   Một số pool không đọc `--worker` mà đọc tên được viết sau địa chỉ, theo dạng `YOUR_ADDRESS/rig1`. Nếu trang của
+   pool hiển thị một tên mà bạn không đặt, hãy viết `--wallet YOUR_ADDRESS/rig1` (có thể giữ nguyên `--worker`). Trang
+   của chính pool đó cho biết pool cần dạng nào.
+
    Thay vì gõ lệnh mỗi lần, bạn có thể sao chép `start-example.bat`, dùng một trình soạn thảo văn bản để điền
    các giá trị giống như trên vào bản sao, rồi nhấp đúp vào bản sao.
 
@@ -127,6 +131,7 @@ cùng một chuỗi che như trong nhật ký sự kiện). Công cụ giám sá
 Một tiến trình `kotsubu-pearl.exe` đào trên một GPU. Trên máy có nhiều GPU, hãy chạy mỗi GPU một tiến trình: `--device 0`,
 `--device 1`, v.v. Với `start-example.bat`, hãy tạo cho mỗi GPU một bản sao của tệp và ghi tùy chọn đó vào dòng `EXTRA` của từng bản sao.
 Hãy đặt cho mỗi tiến trình một tên `--worker` riêng, để pool hiển thị chúng riêng biệt. Cũng hãy đặt cho mỗi tiến trình một tệp `--log` riêng.
+Với pool đọc tên được viết sau địa chỉ (xem "Bắt đầu nhanh"), hãy viết sau địa chỉ một tên riêng cho mỗi tiến trình.
 
 Việc này chưa được thử trên máy có nhiều hơn một GPU.
 

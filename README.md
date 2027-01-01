@@ -72,6 +72,10 @@ For Linux, see "Linux" below.
 
    `YOUR_ADDRESS` is what your pool asks for (a Pearl address or a pool account ID). `rig1` is any name for this PC.
 
+   Some pools do not read `--worker`: they read the name written after the address, as in `YOUR_ADDRESS/rig1`. If your
+   pool's page shows a name that you did not give, write `--wallet YOUR_ADDRESS/rig1` (`--worker` can stay as it is).
+   The pool's own page says which form it expects.
+
    Instead of typing the command each time, you can copy `start-example.bat`, set the same values in the
    copy with a text editor, and double-click the copy.
 
@@ -126,6 +130,8 @@ can also read the `--json` output or the event log.
 One `kotsubu-pearl.exe` process mines on one GPU. On a PC with several GPUs, start one process per GPU: `--device 0`,
 `--device 1` and so on. With `start-example.bat`, make one copy of the file per GPU and write the option into the `EXTRA` line of each copy.
 Give each process its own `--worker` name, so that the pool shows them separately. Give each its own `--log` file as well.
+On a pool that reads the name written after the address (see "Quick start"), write a different name after the address
+for each process.
 
 This has not been tried on a PC with more than one GPU.
 

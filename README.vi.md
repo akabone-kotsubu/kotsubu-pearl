@@ -99,7 +99,7 @@ Với Linux, xem "Linux" bên dưới.
 | `--max-rejects N` | Đăng nhập lại vào pool sau N share bị từ chối liên tiếp (mặc định 10; 0 = không bao giờ) |
 | `--watchdog-seconds N` | Kết thúc với mã thoát 4 khi việc đào không tiến triển trong N giây, ví dụ vì GPU đã ngừng phản hồi (mặc định 300; 0 = tắt) |
 | `--api-port PORT` | Trạng thái dạng JSON tại `http://127.0.0.1:PORT/` (mặc định tắt; chỉ từ máy tính này, chỉ đọc) |
-| `--background` | Tạm dừng khi chương trình khác đang tính toán trên GPU |
+| `--background` | Tạm dừng khi chương trình khác đang tính toán trên GPU. Trên Windows, trong lúc chạy với tùy chọn này, phần mềm còn đặt các tác vụ GPU của chính nó ở mức ưu tiên thấp nhất, để tác vụ của các chương trình khác được chạy trước. Việc này không thay đổi thiết lập nào của Windows, và mức ưu tiên thấp này hết hiệu lực khi phần mềm thoát. |
 | `--tune` | Đo một lần trên GPU của bạn thời gian chạy của các biến thể kernel đi kèm phần mềm, và từ đó về sau dùng biến thể nhanh nhất |
 | `--log PATH` | Nhật ký sự kiện dạng các dòng JSON (mặc định `logs\kotsubu-pearl-<time>.jsonl`) |
 | `--cpu` | Đào bằng CPU thay vì GPU (thử nghiệm, chậm hơn GPU rất nhiều; cần AVX2) |
@@ -137,7 +137,7 @@ Việc này chưa được thử trên máy có nhiều hơn một GPU.
 
 ## Linux
 
-Gói Linux, `kotsubu-pearl-0.1.3-linux64.tar.gz`, chứa cùng một phần mềm đào. Phần còn lại của tệp README này
+Gói Linux, `kotsubu-pearl-0.1.4-linux64.tar.gz`, chứa cùng một phần mềm đào. Phần còn lại của tệp README này
 cũng áp dụng cho gói đó. Mục này liệt kê những điểm khác biệt.
 
 **Mới chỉ kiểm tra trên WSL2.** Bản Linux đã được dựng và thử trên WSL2 (Ubuntu 24.04 bên trong Windows,
@@ -164,9 +164,9 @@ Các tệp còn lại giống như trong gói Windows.
 ### Kiểm tra tệp tải về và giải nén
 
 ```bash
-sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
-tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
-cd kotsubu-pearl-0.1.3-linux64
+sha256sum kotsubu-pearl-0.1.4-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.4-linux64.tar.gz
+cd kotsubu-pearl-0.1.4-linux64
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -258,7 +258,7 @@ Tỷ lệ này là cố định trong bản này; không có tùy chọn nào đ
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — kết quả của `--tune`.
 * `logs\kotsubu-pearl-<time>.jsonl` trong thư mục hiện tại — nhật ký sự kiện. Địa chỉ ví của bạn không được ghi vào đó: thay cho
   địa chỉ, nhật ký chỉ có phần tiền tố mà mọi địa chỉ Pearl đều có ở đầu, cùng với độ dài của địa chỉ, như trong `prl1...(63 characters)`. Tên đăng nhập ngắn hơn 8 ký tự (ví dụ một tên tài khoản pool ngắn) được ghi nguyên văn. Nhật ký vẫn có tên worker của bạn và địa chỉ của
-  pool, vì vậy hãy đọc nhật ký trước khi chia sẻ.
+  pool, vì vậy hãy đọc nhật ký trước khi chia sẻ. Khi chạy với `--background` hoặc `--priority`, nhật ký còn có tên của các chương trình đã khiến phần mềm tạm dừng (trên Linux, kèm cả thư mục).
 * `accepted-pool-proof.json` trong thư mục của nhật ký sự kiện — share gần nhất được pool chấp nhận. Trong lúc phần mềm ghi tệp này, bên cạnh nó có một tệp tạm trong chốc lát (`accepted-pool-proof.json.<number>.tmp`).
 
 Phần mềm chỉ kết nối tới pool hoặc các pool mà bạn chỉ định. Phần mềm không kiểm tra bản cập nhật và không gửi dữ liệu sử dụng.
@@ -269,16 +269,17 @@ Những gì đã kiểm tra và chưa kiểm tra:
 
 * Đã kiểm tra: phần tự kiểm tra, và việc đào ở ba pool, trên một card dòng RTX 50: ở pool thứ nhất qua TCP không
   mã hóa và qua TLS (lần chạy dài nhất: 2 giờ), ở pool thứ hai và pool thứ ba qua TCP không mã hóa, 15 phút ở mỗi pool trong hai pool này.
-* Mới chỉ kiểm tra với một pool kiểm thử bên trong phần mềm, chưa kiểm tra trên pool thật: việc kết nối lại sau
+* Mới chỉ kiểm tra trên một pool kiểm thử tích hợp sẵn trong phần mềm, chưa kiểm tra trên pool thật: việc kết nối lại sau
   khi mất kết nối.
-* Chính bản Windows đã chạy ở pool thứ nhất trong 35 phút qua TLS. Trong 35 phút đó, bản Windows đã một lần chuyển sang
-  phiên đăng nhập thu phí rồi quay lại. Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận. Ở phiên đăng nhập
-  thu phí, có hai share được tìm thấy, và hai share đó đã được chấp nhận. Các lần chạy còn lại được thực hiện bằng một số
+* `--background` mới chỉ được kiểm tra trên một máy tính duy nhất chạy Windows 11. Trên một pool kiểm thử tích hợp sẵn trong
+  phần mềm, một chương trình khác đã 13 lần bắt đầu tính toán trên GPU, và lần nào phần mềm cũng tạm dừng. Ở pool thứ
+  nhất, việc này xảy ra 6 lần: lần nào phần mềm cũng tạm dừng, và sau mỗi lần tạm dừng, share lại được chấp nhận.
+* Chính bản Windows đã chạy ở pool thứ nhất trong 35 phút qua TLS, với `--background`. Trong 35 phút đó, bản Windows đã một lần chuyển sang
+  phiên đăng nhập thu phí rồi quay lại. Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận, trừ một share; share đó đến nơi khi pool đã chuyển sang công việc tiếp theo (`SHARE STALE`). Trong 36 giây ở phiên đăng nhập thu phí, không có share nào được tìm thấy. Các lần chạy còn lại được thực hiện bằng một số
   bản dựng trước đó.
-* Bản Linux: mới chỉ kiểm tra trên WSL2 (phần tự kiểm tra, một pool kiểm thử bên trong phần mềm, và một lần chạy ở pool
+* Bản Linux: mới chỉ kiểm tra trên WSL2 (phần tự kiểm tra, một pool kiểm thử tích hợp sẵn trong phần mềm, và một lần chạy ở pool
   thứ nhất trong 35 phút qua TLS). Trong 35 phút đó, bản Linux đã một lần chuyển sang phiên đăng nhập thu phí rồi quay lại.
-  Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận. Trong 36 giây ở phiên đăng nhập thu phí, không có share nào
-  được tìm thấy. Chưa có ai chạy bản Linux trên máy tính khởi động trực tiếp vào Linux.
+  Ở phiên đăng nhập của người dùng, mọi share đều được chấp nhận. Ở phiên đăng nhập thu phí, có một share được tìm thấy, và share đó đã được chấp nhận. Chưa có ai chạy bản Linux trên máy tính khởi động trực tiếp vào Linux.
 * Chưa kiểm tra: chạy lâu hơn 2 giờ, các pool khác, các GPU khác, nhiều hơn một GPU,
   máy chưa từng cài CUDA Toolkit và cũng chưa từng cài Visual Studio.
 

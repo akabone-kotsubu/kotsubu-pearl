@@ -102,7 +102,7 @@ Para Linux, véase "Linux" más abajo.
 | `--max-rejects N` | Volver a iniciar sesión en el pool tras N shares rechazados seguidos (por defecto 10; 0 = nunca) |
 | `--watchdog-seconds N` | Terminar con el código de salida 4 si el minado no avanza durante N segundos, por ejemplo porque la GPU ha dejado de responder (por defecto 300; 0 = desactivado) |
 | `--api-port PORT` | Estado en JSON en `http://127.0.0.1:PORT/` (desactivado por defecto; solo desde este equipo, solo lectura) |
-| `--background` | Hacer una pausa mientras otro programa calcula en la GPU |
+| `--background` | Hacer una pausa mientras otro programa realiza cálculos en la GPU. En Windows, mientras se ejecuta con esta opción, el minero da además a su propio trabajo en la GPU la prioridad más baja, para que el trabajo de los demás programas pase primero. Esto no cambia ningún ajuste de Windows, y la prioridad baja deja de aplicarse cuando el minero termina. |
 | `--tune` | Cronometrar una vez, en su GPU, las variantes de kernel que vienen con el programa, y usar la más rápida a partir de entonces |
 | `--log PATH` | Registro de eventos en líneas JSON (por defecto `logs\kotsubu-pearl-<time>.jsonl`) |
 | `--cpu` | Minar con el procesador en lugar de la GPU (experimental, mucho más lento que una GPU; requiere AVX2) |
@@ -144,7 +144,7 @@ Esto no se ha probado en un equipo con más de una GPU.
 
 ## Linux
 
-El paquete para Linux, `kotsubu-pearl-0.1.3-linux64.tar.gz`, contiene el mismo minero. El resto de esta descripción
+El paquete para Linux, `kotsubu-pearl-0.1.4-linux64.tar.gz`, contiene el mismo minero. El resto de esta descripción
 también se aplica a este paquete. Esta sección enumera lo que es distinto.
 
 **Comprobado solo en WSL2.** La versión para Linux se ha compilado y probado en WSL2 (Ubuntu 24.04 dentro de Windows,
@@ -171,9 +171,9 @@ Los demás archivos son los mismos que en el paquete para Windows.
 ### Compruebe la descarga y descomprímala
 
 ```bash
-sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
-tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
-cd kotsubu-pearl-0.1.3-linux64
+sha256sum kotsubu-pearl-0.1.4-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.4-linux64.tar.gz
+cd kotsubu-pearl-0.1.4-linux64
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -271,7 +271,7 @@ La dirección del desarrollador no se muestra en pantalla. En el registro de eve
 * `logs\kotsubu-pearl-<time>.jsonl` en la carpeta actual — el registro de eventos. La dirección de su billetera no se escribe
   en él: en su lugar, el registro solo tiene el prefijo con el que empieza toda dirección de Pearl, y la longitud
   de la dirección, como en `prl1...(63 characters)`. Un nombre de inicio de sesión de menos de 8 caracteres (por ejemplo, un nombre corto de cuenta del pool) se escribe tal cual. Aun así, el registro contiene su nombre de worker y la
-  dirección del pool, así que lea un registro antes de compartirlo.
+  dirección del pool, así que lea un registro antes de compartirlo. Con `--background` o `--priority`, el registro contiene además los nombres de los programas por los que el minero hizo una pausa (en Linux, con sus carpetas).
 * `accepted-pool-proof.json` en la carpeta del registro de eventos — el último share que aceptó el pool. Mientras el minero escribe este archivo, hay por un momento un archivo temporal junto a él (`accepted-pool-proof.json.<number>.tmp`).
 
 Solo se conecta al pool o a los pools que usted indique. No tiene comprobación de actualizaciones y no envía datos de uso.
@@ -282,21 +282,22 @@ Qué se ha comprobado y qué no:
 
 * Comprobado: la autocomprobación y la minería en tres pools, en una tarjeta de la serie RTX 50: en el primer pool
   por TCP sin cifrar y por TLS (ejecución más larga: 2 horas), en el segundo y en el tercero por TCP sin cifrar durante 15 minutos en cada uno.
-* Comprobado solo con un pool de prueba dentro del programa, no en un pool real: la reconexión tras una pérdida
+* Comprobado solo en un pool de prueba integrado en el minero, no en un pool real: la reconexión tras una pérdida
   de conexión.
-* La propia versión para Windows se ha ejecutado en el primer pool durante 35 minutos por TLS. En esos 35 minutos, esta
-  versión hizo una vez el cambio de ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron
-  todos los shares. En la sesión de la comisión se encontraron dos shares, y fueron aceptados. Las demás ejecuciones
+* `--background` solo se ha comprobado en un único equipo con Windows 11. En un pool de prueba integrado en el minero, otro
+  programa empezó 13 veces a realizar cálculos en la GPU, y el minero hizo una pausa cada vez. En el primer pool, esto
+  ocurrió 6 veces: el minero hizo una pausa cada vez y, después de cada pausa, volvieron a aceptarse shares.
+* La propia versión para Windows se ha ejecutado en el primer pool durante 35 minutos por TLS, con `--background`. En esos 35 minutos, esta
+  versión hizo una vez el cambio de ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron todos los shares menos uno; ese share llegó cuando el pool ya había pasado al siguiente trabajo (`SHARE STALE`). Durante los 36 segundos en la sesión de la comisión no se encontró ningún share. Las demás ejecuciones
   se hicieron con varias versiones anteriores.
-* La versión para Linux: comprobada solo en WSL2 (la autocomprobación, un pool de prueba dentro del programa y una
+* La versión para Linux: comprobada solo en WSL2 (la autocomprobación, un pool de prueba integrado en el minero y una
   ejecución en el primer pool durante 35 minutos por TLS). En esos 35 minutos, esta versión hizo una vez el cambio de
-  ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron todos los shares. Durante los 36
-  segundos en la sesión de la comisión no se encontró ningún share. Nadie ha ejecutado esta versión en un equipo que
+  ida y vuelta a la sesión de la comisión. En la sesión del usuario se aceptaron todos los shares. En la sesión de la comisión se encontró un share, y fue aceptado. Nadie ha ejecutado esta versión en un equipo que
   arranque directamente en Linux.
 * Aún sin comprobar: ejecuciones de más de 2 horas, otros pools, otras GPU, más de una GPU,
   un equipo en el que nunca se hayan instalado ni el CUDA Toolkit ni Visual Studio.
 
-Por favor, considérela una versión temprana.
+Por favor, considere esta versión como una versión temprana.
 
 ## Licencia
 

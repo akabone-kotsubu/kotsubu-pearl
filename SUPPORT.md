@@ -51,7 +51,8 @@ Issues are public. Anyone can read them, and they stay readable.
   for one.
 * **Remove your wallet address.** The first lines in the miner's window show it in full, and so does your command
   line. The event log does not: it has `prl1...(62 characters)` in its place.
-* **Read a log before you share it.** The event log still has your worker name and the pool's address.
+* **Read a log before you share it.** The event log still has your worker name and the pool's address. With `--background` or
+  `--priority`, it also has the names of the programs for which the miner paused (on Linux, with their folders).
 * If a path shows your user name on the PC and you do not want it public, replace it.
 
 ## What this project can and cannot help with

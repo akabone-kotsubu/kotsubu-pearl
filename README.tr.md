@@ -103,7 +103,7 @@ Linux için aşağıdaki "Linux" bölümüne bakın.
 | `--max-rejects N` | Art arda N pay reddedilirse havuzda yeniden oturum açar (varsayılan 10; 0 = hiçbir zaman) |
 | `--watchdog-seconds N` | Madencilik N saniye boyunca ilerlemezse, örneğin GPU yanıt vermeyi bıraktığı için, çıkış kodu 4 ile sonlanır (varsayılan 300; 0 = kapalı) |
 | `--api-port PORT` | Durumu `http://127.0.0.1:PORT/` adresinde JSON olarak sunar (varsayılan olarak kapalı; yalnızca bu bilgisayardan, salt okunur) |
-| `--background` | GPU'da başka bir program hesaplama yaparken duraklar |
+| `--background` | Başka bir program GPU'da hesaplama yaparken madenci duraklar. Windows'ta madenci, bu seçenekle çalıştığı sürece ayrıca GPU'daki kendi işine en düşük önceliği verir; böylece diğer programların işi önce yapılır. Bu, hiçbir Windows ayarını değiştirmez; düşük öncelik, madenci sonlanınca kalkar. |
 | `--tune` | Programla birlikte gelen kernel türlerini GPU'nuzda bir kez ölçer ve o andan itibaren en hızlısını kullanır |
 | `--log PATH` | JSON satırları biçiminde olay günlüğü (varsayılan `logs\kotsubu-pearl-<time>.jsonl`) |
 | `--cpu` | GPU yerine işlemcide madencilik yapar (deneysel, GPU'dan çok daha yavaş; AVX2 gerekir) |
@@ -144,7 +144,7 @@ Bu, birden fazla GPU'su olan bir bilgisayarda denenmemiştir.
 
 ## Linux
 
-Linux paketi `kotsubu-pearl-0.1.3-linux64.tar.gz`, aynı madenciyi içerir. Bu açıklamanın geri kalanı onun için de
+Linux paketi `kotsubu-pearl-0.1.4-linux64.tar.gz`, aynı madenciyi içerir. Bu açıklamanın geri kalanı onun için de
 geçerlidir. Bu bölümde farklı olanlar sıralanır.
 
 **Yalnızca WSL2 altında denetlendi.** Linux derlemesi WSL2 altında (Windows içinde Ubuntu 24.04, Windows NVIDIA
@@ -171,9 +171,9 @@ Diğer dosyalar Windows paketindekilerle aynıdır.
 ### İndirdiğiniz dosyayı doğrulayın ve paketi açın
 
 ```bash
-sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
-tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
-cd kotsubu-pearl-0.1.3-linux64
+sha256sum kotsubu-pearl-0.1.4-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.4-linux64.tar.gz
+cd kotsubu-pearl-0.1.4-linux64
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -268,27 +268,29 @@ Geliştiricinin adresi ekranda gösterilmez. Olay günlüğünde, sizin adresini
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — `--tune` sonucu.
 * `logs\kotsubu-pearl-<time>.jsonl` (geçerli klasörde) — olay günlüğü. Cüzdan adresiniz buna yazılmaz: günlükte onun yerine
   yalnızca her Pearl adresinin başındaki ön ek ve adresin uzunluğu bulunur, örneğin `prl1...(63 characters)`. 8 karakterden kısa bir oturum açma adı (örneğin kısa bir havuz hesap adı) olduğu gibi yazılır. Günlükte worker
-  adınız ve havuzun adresi yine de yer alır; bu yüzden bir günlüğü paylaşmadan önce okuyun.
+  adınız ve havuzun adresi yine de yer alır; bu yüzden bir günlüğü paylaşmadan önce okuyun. `--background` veya `--priority` ile çalıştırıldığında günlükte, madencinin duraklamasına neden olan programların adları da yer alır (Linux'ta klasörleriyle birlikte).
 * `accepted-pool-proof.json` (olay günlüğünün klasöründe) — havuzun kabul ettiği son pay. Madenci bu dosyayı yazarken, yanında kısa bir süre için geçici bir dosya bulunur (`accepted-pool-proof.json.<number>.tmp`).
 
 Yalnızca sizin belirttiğiniz havuza veya havuzlara bağlanır. Güncelleme denetimi yapmaz ve kullanım verisi göndermez.
 
 ## Durum
 
-Neler denetlendi, neler denetlenmedi:
+Neler sınandı, neler sınanmadı:
 
-* Denetlendi: kendi kendine test ve üç havuzda havuz madenciliği, tek bir RTX 50 serisi kartta: ilk havuzda düz
+* Sınandı: kendi kendine test ve üç havuzda havuz madenciliği, tek bir RTX 50 serisi kartta: ilk havuzda düz
   TCP ve TLS üzerinden (en uzun çalıştırma: 2 saat), ikinci ve üçüncü havuzda düz TCP üzerinden her birinde 15 dakika.
-* Gerçek bir havuzda değil, yalnızca programın içindeki bir test havuzuyla denetlendi: bağlantı koptuktan
+* Gerçek bir havuzda değil, yalnızca madencinin içindeki bir test havuzunda sınandı: bağlantı koptuktan
   sonra yeniden bağlanma.
-* Windows derlemesinin kendisi ilk havuzda TLS üzerinden 35 dakika çalıştı. Bu 35 dakika içinde bu derleme bir kez
-  ücret oturumuna geçip geri döndü. Kullanıcının oturumunda her pay kabul edildi. Ücret oturumunda iki pay bulundu
-  ve bu paylar kabul edildi. Diğer çalıştırmalar daha önceki birkaç derlemeyle yapıldı.
-* Linux derlemesi: yalnızca WSL2 altında denetlendi (kendi kendine test, programın içindeki bir test havuzu ve ilk
+* `--background` yalnızca tek bir bilgisayarda (Windows 11 yüklü) sınandı. Madencinin içindeki bir test havuzunda başka bir
+  program 13 kez GPU'da hesaplama yapmaya başladı ve madenci her seferinde durakladı. İlk havuzda bu 6 kez oldu:
+  madenci her seferinde durakladı ve her duraklamadan sonra paylar yeniden kabul edildi.
+* Windows derlemesinin kendisi ilk havuzda TLS üzerinden, `--background` ile 35 dakika çalıştı. Bu 35 dakika içinde bu derleme bir kez
+  ücret oturumuna geçip geri döndü. Kullanıcının oturumunda biri dışında her pay kabul edildi; o pay ulaştığında havuz bir sonraki işe geçmişti (`SHARE STALE`). Ücret oturumundaki 36 saniye boyunca hiç pay bulunmadı. Diğer çalıştırmalar daha önceki birkaç derlemeyle yapıldı.
+* Linux derlemesi: yalnızca WSL2 altında sınandı (kendi kendine test, madencinin içindeki bir test havuzu ve ilk
   havuzda TLS üzerinden 35 dakikalık bir çalıştırma). Bu 35 dakika içinde bu derleme bir kez ücret oturumuna geçip
-  geri döndü. Kullanıcının oturumunda her pay kabul edildi. Ücret oturumundaki 36 saniye boyunca hiç pay bulunmadı.
+  geri döndü. Kullanıcının oturumunda her pay kabul edildi. Ücret oturumunda bir pay bulundu ve bu pay kabul edildi.
   Bu derleme, doğrudan Linux ile açılan bir bilgisayarda çalıştırılmadı.
-* Henüz denetlenmedi: 2 saatten uzun çalıştırmalar, başka havuzlar, başka GPU'lar, birden fazla GPU,
+* Henüz sınanmadı: 2 saatten uzun çalıştırmalar, başka havuzlar, başka GPU'lar, birden fazla GPU,
   CUDA Toolkit'in de Visual Studio'nun da hiçbir zaman kurulmadığı bir bilgisayar.
 
 Lütfen bunu erken bir derleme olarak değerlendirin.

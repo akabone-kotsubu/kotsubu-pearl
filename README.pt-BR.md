@@ -102,7 +102,7 @@ Para o Linux, veja "Linux" abaixo.
 | `--max-rejects N` | Refazer o login na pool após N shares recusados em sequência (padrão 10; 0 = nunca) |
 | `--watchdog-seconds N` | Encerrar com o código de saída 4 quando a mineração não avançar por N segundos, por exemplo porque a GPU parou de responder (padrão 300; 0 = desativado) |
 | `--api-port PORT` | Status em JSON em `http://127.0.0.1:PORT/` (desativado por padrão; somente deste PC, somente leitura) |
-| `--background` | Pausar enquanto outro programa faz cálculos na GPU |
+| `--background` | Pausar enquanto outro programa faz cálculos na GPU. No Windows, enquanto o minerador é executado com esta opção, ele também dá ao seu próprio trabalho na GPU a prioridade mais baixa, para que o trabalho dos outros programas seja feito primeiro. Isso não altera nenhuma configuração do Windows, e a prioridade baixa deixa de valer quando o minerador é encerrado. |
 | `--tune` | Cronometrar uma vez, na sua GPU, as variantes de kernel que vêm com o programa e usar a mais rápida a partir de então |
 | `--log PATH` | Registro de eventos em linhas JSON (padrão `logs\kotsubu-pearl-<time>.jsonl`) |
 | `--cpu` | Minerar com o processador em vez da GPU (experimental, muito mais lento que uma GPU; requer AVX2) |
@@ -143,7 +143,7 @@ Isso não foi testado em um PC com mais de uma GPU.
 
 ## Linux
 
-O pacote para Linux, `kotsubu-pearl-0.1.3-linux64.tar.gz`, contém o mesmo minerador. O restante desta descrição
+O pacote para Linux, `kotsubu-pearl-0.1.4-linux64.tar.gz`, contém o mesmo minerador. O restante desta descrição
 também se aplica a ele. Esta seção lista o que é diferente.
 
 **Verificado somente no WSL2.** A versão para Linux foi compilada e testada no WSL2 (Ubuntu 24.04 dentro do Windows,
@@ -170,9 +170,9 @@ Os outros arquivos são os mesmos do pacote para Windows.
 ### Confira o download e descompacte-o
 
 ```bash
-sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
-tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
-cd kotsubu-pearl-0.1.3-linux64
+sha256sum kotsubu-pearl-0.1.4-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.4-linux64.tar.gz
+cd kotsubu-pearl-0.1.4-linux64
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -267,7 +267,7 @@ O endereço do desenvolvedor não é mostrado na tela. No registro de eventos, e
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — o resultado do `--tune`.
 * `logs\kotsubu-pearl-<time>.jsonl` na pasta atual — o registro de eventos. O endereço da sua carteira não é gravado nele: no lugar dele,
   o registro tem apenas o prefixo com que todo endereço Pearl começa, e o comprimento do endereço, como em `prl1...(63 characters)`. Um nome de login com menos de 8 caracteres (por exemplo, um nome curto de conta da pool) é gravado como está.
-  Mesmo assim, o registro contém o seu nome de worker e o endereço da pool; por isso, leia um registro antes de compartilhá-lo.
+  Mesmo assim, o registro contém o seu nome de worker e o endereço da pool; por isso, leia um registro antes de compartilhá-lo. Com `--background` ou `--priority`, o registro contém também os nomes dos programas por causa dos quais o minerador pausou (no Linux, com as pastas).
 * `accepted-pool-proof.json` na pasta do registro de eventos — o último share que a pool aceitou. Enquanto o minerador grava esse arquivo, há por um momento um arquivo temporário ao lado dele (`accepted-pool-proof.json.<number>.tmp`).
 
 O minerador se conecta somente à pool ou às pools que você indicar. Não tem verificação de atualizações e não envia dados de uso.
@@ -278,15 +278,16 @@ O que foi verificado e o que não foi:
 
 * Verificado: o autoteste e a mineração em três pools, em uma única placa da série RTX 50: na primeira pool por TCP sem
   criptografia e por TLS (a execução mais longa durou 2 horas), na segunda e na terceira por TCP sem criptografia durante 15 minutos em cada uma.
-* Verificado apenas com uma pool de teste dentro do programa, não em uma pool real: a reconexão após uma perda de
+* Verificado apenas em uma pool de teste embutida no minerador, não em uma pool real: a reconexão após uma perda de
   conexão.
-* A própria versão para Windows foi executada na primeira pool por 35 minutos por TLS. Nesses 35 minutos, essa versão
-  fez uma vez a troca de ida e volta para o login da taxa. No login do usuário, todos os shares foram aceitos. No login
-  da taxa, foram encontrados dois shares, e foram aceitos. As demais execuções foram feitas com várias versões anteriores.
-* A versão para Linux: verificada somente no WSL2 (o autoteste, uma pool de teste dentro do programa e uma execução
+* `--background` foi verificado apenas em um único PC com Windows 11. Em uma pool de teste embutida no minerador, outro
+  programa começou 13 vezes a fazer cálculos na GPU, e o minerador pausou todas as vezes. Na primeira pool, isso
+  aconteceu 6 vezes: o minerador pausou todas as vezes e, depois de cada pausa, os shares voltaram a ser aceitos.
+* A própria versão para Windows foi executada na primeira pool por 35 minutos por TLS, com `--background`. Nesses 35 minutos, essa versão
+  fez uma vez a troca de ida e volta para o login da taxa. No login do usuário, todos os shares foram aceitos, menos um; esse share chegou quando a pool já tinha passado para o próximo trabalho (`SHARE STALE`). Durante os 36 segundos no login da taxa, não foi encontrado nenhum share. As demais execuções foram feitas com várias versões anteriores.
+* A versão para Linux: verificada somente no WSL2 (o autoteste, uma pool de teste embutida no minerador e uma execução
   na primeira pool por 35 minutos por TLS). Nesses 35 minutos, essa versão fez uma vez a troca de ida e volta para o
-  login da taxa. No login do usuário, todos os shares foram aceitos. Durante os 36 segundos no login da taxa, não foi
-  encontrado nenhum share. Essa versão ainda não foi executada em um PC que inicia diretamente no Linux.
+  login da taxa. No login do usuário, todos os shares foram aceitos. No login da taxa, foi encontrado um share, e ele foi aceito. Essa versão ainda não foi executada em um PC que inicia diretamente no Linux.
 * Ainda não verificado: execuções com mais de 2 horas, outras pools, outras GPUs, mais de uma GPU,
   um PC em que nunca foram instalados nem o CUDA Toolkit nem o Visual Studio.
 

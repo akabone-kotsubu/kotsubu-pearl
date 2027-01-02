@@ -97,7 +97,7 @@ For Linux, see "Linux" below.
 | `--max-rejects N` | Log in to the pool again after N shares rejected in a row (default 10; 0 = never) |
 | `--watchdog-seconds N` | End with exit code 4 when mining makes no progress for N seconds, for example because the GPU has stopped answering (default 300; 0 = off) |
 | `--api-port PORT` | Status as JSON at `http://127.0.0.1:PORT/` (off by default; this PC only, read-only) |
-| `--background` | Pause while another program computes on the GPU |
+| `--background` | Pause while another program computes on the GPU. On Windows, while the miner runs with this option, it also gives its own GPU work the lowest priority, so that the work of other programs goes first. This changes no Windows setting, and the low priority ends when the miner ends. |
 | `--tune` | Time the kernel variants that come with the program once on your GPU, and use the fastest from then on |
 | `--log PATH` | Event log as JSON lines (default `logs\kotsubu-pearl-<time>.jsonl`) |
 | `--cpu` | Mine on the processor instead of the GPU (experimental, far slower than a GPU; needs AVX2) |
@@ -137,7 +137,7 @@ This has not been tried on a PC with more than one GPU.
 
 ## Linux
 
-The Linux package, `kotsubu-pearl-0.1.3-linux64.tar.gz`, holds the same miner. The rest of this description
+The Linux package, `kotsubu-pearl-0.1.4-linux64.tar.gz`, holds the same miner. The rest of this description
 applies to it as well. This section lists what is different.
 
 **Checked under WSL2 only.** The Linux build has been built and tested under WSL2 (Ubuntu 24.04 inside Windows,
@@ -164,9 +164,9 @@ The other files are the same as in the Windows package.
 ### Check the download and unpack it
 
 ```bash
-sha256sum kotsubu-pearl-0.1.3-linux64.tar.gz
-tar -xzf kotsubu-pearl-0.1.3-linux64.tar.gz
-cd kotsubu-pearl-0.1.3-linux64
+sha256sum kotsubu-pearl-0.1.4-linux64.tar.gz
+tar -xzf kotsubu-pearl-0.1.4-linux64.tar.gz
+cd kotsubu-pearl-0.1.4-linux64
 sha256sum -c SHA256SUMS.txt
 ```
 
@@ -258,7 +258,7 @@ The developer's address is not shown on screen. In the event log it is masked in
 * `%LOCALAPPDATA%\kotsubu-pearl\tune.json` — the result of `--tune`.
 * `logs\kotsubu-pearl-<time>.jsonl` in the current folder — the event log. Your wallet address is not written to it: in its
   place the log has only the prefix that every Pearl address begins with, and the length of the address, as in `prl1...(63 characters)`. A login name shorter than 8 characters (a short pool account name, for example) is written as it is. The log still has your worker name and the pool's
-  address, so read a log before you share it.
+  address, so read a log before you share it. With `--background` or `--priority`, the log also has the names of the programs for which the miner paused (on Linux, with their folders).
 * `accepted-pool-proof.json` in the folder of the event log — the last share the pool accepted. While the miner writes this file, a temporary file is beside it for a moment (`accepted-pool-proof.json.<number>.tmp`).
 
 It connects only to the pool or pools you name. It has no update check and sends no usage data.
@@ -269,14 +269,15 @@ What has been checked, and what has not:
 
 * Checked: the self-test, and pool mining on three pools, on one RTX 50 series card: on the first pool over
   plain TCP and over TLS (longest run: 2 hours), on the second and on the third over plain TCP for 15 minutes each.
-* Checked against a test pool inside the program only, not on a real pool: reconnecting after a lost connection.
-* The Windows build itself has run on the first pool for 35 minutes over TLS. In the 35 minutes, this build made one
-  switch to the fee login and back. On the user's login, every share was accepted. On the fee login, two shares
-  were found, and they were accepted. The other runs were made with several earlier builds.
-* The Linux build: checked under WSL2 only (the self-test, a test pool inside the program, and a run on the first
+* Checked against a test pool built into the miner only, not on a real pool: reconnecting after a lost connection.
+* `--background` has been checked on one Windows 11 PC only. Against a test pool built into the miner, another
+  program started to compute on the GPU 13 times, and the miner paused each time. On the first pool, this happened
+  6 times: the miner paused each time, and after each pause shares were accepted again.
+* The Windows build itself has run on the first pool for 35 minutes over TLS, with `--background`. In the 35 minutes, this build made one
+  switch to the fee login and back. On the user's login, every share but one was accepted; that one arrived after the pool had already moved on to the next job (`SHARE STALE`). During the 36 seconds on the fee login, no share was found. The other runs were made with several earlier builds.
+* The Linux build: checked under WSL2 only (the self-test, a test pool built into the miner, and a run on the first
   pool for 35 minutes over TLS). In the 35 minutes, this build made one switch to the fee login and back. On the
-  user's login, every share was accepted. During the 36 seconds on the fee login, no share was found. It has not
-  been run on a PC that boots directly into Linux.
+  user's login, every share was accepted. On the fee login, one share was found, and it was accepted. This build has not been run on a PC that boots directly into Linux.
 * Not checked yet: runs longer than 2 hours, other pools, other GPUs, more than one GPU,
   a PC on which neither the CUDA Toolkit nor Visual Studio has ever been installed.
 
